@@ -1,0 +1,245 @@
+// Luka · lógica principal
+{
+const P=window.BolsilloParser,CATS=P.CATS,COL=Object.fromEntries(CATS);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const hoy=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const MES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","setiembre","octubre","noviembre","diciembre"];
+const mesNom=k=>MES[+k.slice(5,7)-1]+" "+k.slice(0,4);
+const fmt=n=>"S/ "+(Math.round(n*100)/100).toLocaleString("es-PE",{minimumFractionDigits:2,maximumFractionDigits:2});
+const nid=()=>"g"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+/* ---------- datos (en el celular) ---------- */
+let S={gastos:[],chat:[],pres:{},aprende:{}};
+try{S={...S,...JSON.parse(localStorage.getItem("luka.v1")||localStorage.getItem("bolsillo.v1")||"{}")}}catch(e){}
+const guardar=()=>{try{localStorage.setItem("luka.v1",JSON.stringify(S))}catch(e){toast("No se pudo guardar en el celular.")}};
+let mesSel=hoy().slice(0,7);
+
+/* ---------- vistas ---------- */
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>ver(b.dataset.v)));
+function ver(v){document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
+  $("comp").style.display=v==="chat"?"flex":"none";$("toast").classList.remove("on");render();if(v==="chat")abajo()}
+const abajo=()=>requestAnimationFrame(()=>{$("main").scrollTop=1e9});
+
+/* ---------- chat ---------- */
+function burbujas(){
+  const f=$("feed");
+  if(!S.chat.length){f.innerHTML=`<div class="hint"><div class="num">¿En qué se fue la luka hoy?</div><div class="small">Mantén presionado el micrófono y di, por ejemplo: <b>“comida 1.50, pasaje 2, bebidas 3 y 4 de impresiones”</b>. Suelta para registrar. Desliza hacia arriba para hablar sin presionar.<br><br>📷 También puedes mandar la foto de tu boleta, factura o captura de Yape/Plin.</div></div>`;return}
+  f.innerHTML=S.chat.slice(-60).map(m=>{
+    if(m.de==="yo")return m.img?`<div class="b me" style="padding:4px"><img class="thumb" src="${m.img.startsWith("data:image/")?m.img:""}" alt="Boleta"></div>`:`<div class="b me">${m.voz?"🎤 ":""}${esc(m.t)}</div>`;
+    if(!m.ids||!m.ids.length)return `<div class="b bot">${esc(m.t)}</div>`;
+    const gs=m.ids.map(id=>S.gastos.find(g=>g.id===id)).filter(Boolean);
+    if(!gs.length)return `<div class="b bot small">Gastos borrados.</div>`;
+    const tot=gs.reduce((s,g)=>s+g.monto,0);
+    return `<div class="b bot"><div class="small" style="margin-bottom:4px">Registrado${gs.length>1?"s":""} ✓</div>${gs.map(g=>`<div class="it"><span><span class="chip" style="background:${COL[g.categoria]||"#ccc"}">${esc(g.categoria)}</span>${esc(g.descripcion)}</span><b>${fmt(g.monto)}</b></div>`).join("")}${gs.length>1?`<div class="it"><span>Total</span><b>${fmt(tot)}</b></div>`:""}<button class="lnk" data-ed="${esc(gs[0].id)}">Corregir</button></div>`}).join("")}
+$("feed").addEventListener("click",e=>{const id=e.target.dataset.ed;if(id){const m=S.chat.find(c=>c.ids&&c.ids.includes(id));if(m&&m.ids.length>1){ver("mov");toast("Toca el gasto que quieres corregir.")}else editar(id)}});
+
+function procesar(texto,voz){
+  texto=texto.trim();if(!texto)return;
+  const r=P.interpretar(texto,hoy());
+  S.chat.push({de:"yo",t:texto,voz:!!voz});
+  if(!r.length){S.chat.push({de:"bot",t:"No escuché ningún monto 🤔. Prueba: “pasaje 2, almuerzo 9 soles”."})}
+  else{const ids=[];for(const g of r){const o={id:nid(),creado:Date.now(),...g};S.gastos.push(o);ids.push(o.id)}
+    S.chat.push({de:"bot",ids});ultimo=ids}
+  if(S.chat.length>300)S.chat=S.chat.slice(-300);
+  guardar();burbujas();abajo();
+  if(r.length)toast(`${r.length} gasto${r.length>1?"s":""} · ${fmt(r.reduce((s,g)=>s+g.monto,0))}`,()=>{S.gastos=S.gastos.filter(g=>!ultimo.includes(g.id));S.chat.splice(-2,2);guardar();burbujas()});
+}
+let ultimo=[];
+
+/* escribir */
+const txt=$("txt");
+const modoBoton=()=>{const t=txt.value.trim().length>0;$("icMic").style.display=t?"none":"";$("icSend").style.display=t?"":"none"};
+txt.addEventListener("input",()=>{txt.style.height="auto";txt.style.height=Math.min(120,txt.scrollHeight)+"px";modoBoton()});
+txt.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();enviarTexto()}});
+function enviarTexto(){const t=txt.value;txt.value="";txt.style.height="";modoBoton();procesar(t,false)}
+
+/* ---------- audio tipo WhatsApp ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,grabando=false,bloqueado=false,cancelado=false,finalTxt="",parcial="",t0=0,tick=null,x0=0,y0=0;
+function iniciarVoz(){
+  if(!SR){toast("Tu navegador no reconoce voz. Abre Luka en Chrome.");return false}
+  finalTxt="";parcial="";cancelado=false;grabando=true;bloqueado=false;
+  rec=new SR();rec.lang="es-PE";rec.interimResults=true;rec.continuous=true;rec.maxAlternatives=1;
+  rec.onresult=e=>{parcial="";for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)finalTxt+=r[0].transcript+", ";else parcial+=r[0].transcript}
+    $("live").textContent=(finalTxt+parcial).replace(/,\s*$/,"")||"Te escucho…"};
+  rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){toast("Permite el micrófono para Luka en los ajustes del navegador.");terminar(true)}};
+  rec.onend=()=>{if(grabando){try{rec.start()}catch(e){}}else entregar()};
+  try{rec.start()}catch(e){toast("No pude abrir el micrófono.");grabando=false;return false}
+  try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
+  t0=Date.now();$("tm").textContent="0:00";$("live").textContent="Te escucho… desliza ◀ para cancelar";
+  tick=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$("tm").textContent=Math.floor(s/60)+":"+pad(s%60)},500);
+  $("mic").classList.add("rec");$("recbar").classList.add("on");$("lock").classList.add("on");return true}
+function terminar(cancel){
+  if(!grabando)return;cancelado=!!cancel;grabando=false;clearInterval(tick);
+  $("mic").classList.remove("rec");$("recbar").classList.remove("on");$("lock").classList.remove("on","hit");$("stopB").style.display="none";$("mic").style.display="";
+  try{rec.stop()}catch(e){entregar()}
+  setTimeout(()=>{if(rec&&!entregado)entregar()},1800)}
+let entregado=false;
+function entregar(){if(entregado||!rec)return;entregado=true;const t=(finalTxt+parcial).replace(/,\s*$/,"").trim();rec=null;
+  if(cancelado){toast("Audio cancelado");return}
+  if(!t){toast("No te escuché. Mantén presionado mientras hablas.");return}
+  procesar(t,true)}
+
+const mic=$("mic");
+mic.addEventListener("pointerdown",e=>{
+  if(txt.value.trim()){e.preventDefault();enviarTexto();return}
+  e.preventDefault();entregado=false;
+  if(!iniciarVoz())return;x0=e.clientX;y0=e.clientY;try{mic.setPointerCapture(e.pointerId)}catch(err){}});
+mic.addEventListener("pointermove",e=>{if(!grabando||bloqueado)return;
+  const dx=e.clientX-x0,dy=e.clientY-y0;
+  $("lock").classList.toggle("hit",dy<-50);
+  if(dx<-90){terminar(true)}
+  else if(dy<-80){bloqueado=true;$("lock").classList.remove("on","hit");mic.classList.remove("rec");mic.style.display="none";$("stopB").style.display="block";$("live").textContent="Grabando sin manos… toca Enviar";try{navigator.vibrate&&navigator.vibrate(20)}catch(err){}}});
+const soltar=()=>{if(grabando&&!bloqueado){if(Date.now()-t0<600){terminar(true);toast("Mantén presionado para grabar")}else terminar(false)}};
+mic.addEventListener("pointerup",soltar);mic.addEventListener("pointercancel",soltar);
+mic.addEventListener("contextmenu",e=>e.preventDefault());
+$("stopB").addEventListener("click",()=>terminar(false));
+
+/* ---------- resumen ---------- */
+const delMes=k=>S.gastos.filter(g=>g.fecha.slice(0,7)===k);
+const prevK=k=>{let y=+k.slice(0,4),m=+k.slice(5,7)-1;if(!m){m=12;y--}return y+"-"+pad(m)};
+const porCat=a=>{const o={};for(const g of a)o[g.categoria]=(o[g.categoria]||0)+g.monto;return Object.entries(o).sort((x,y)=>y[1]-x[1])};
+function resumen(){
+  const ms=[...new Set([...S.gastos.map(g=>g.fecha.slice(0,7)),hoy().slice(0,7),mesSel])].sort().reverse();
+  $("mes").innerHTML=ms.map(k=>`<option value="${k}"${k===mesSel?" selected":""}>${mesNom(k)}</option>`).join("");
+  const a=delMes(mesSel),tot=a.reduce((s,g)=>s+g.monto,0),ant=delMes(prevK(mesSel)).reduce((s,g)=>s+g.monto,0);
+  $("tot").textContent=fmt(tot);
+  $("cmp").textContent=ant?`${tot>=ant?"▲":"▼"} ${Math.abs((tot-ant)/ant*100).toFixed(0)}% frente a ${mesNom(prevK(mesSel))} (${fmt(ant)})`:"Sin datos del mes anterior";
+  const y=+mesSel.slice(0,4),m=+mesSel.slice(5,7),dias=new Date(y,m,0).getDate(),tr=mesSel===hoy().slice(0,7)?new Date().getDate():dias;
+  $("k1").textContent=fmt(tot/tr);$("k2").textContent=a.length;const pc=porCat(a);$("k3").textContent=pc[0]?pc[0][0]:"–";
+  const mx=a.reduce((r,g)=>!r||g.monto>r.monto?g:r,null);$("k4").textContent=mx?fmt(mx.monto):"–";
+  const pr=+S.pres[mesSel]||0;if(document.activeElement!==$("pres"))$("pres").value=pr||"";
+  $("presBar").style.width=pr?Math.min(100,tot/pr*100)+"%":"0";
+  $("presTxt").textContent=pr?(tot<=pr?`quedan ${fmt(pr-tot)}`:`te pasaste ${fmt(tot-pr)}`):"";
+  $("cats").innerHTML=pc.length?pc.map(([c,v])=>`<div class="cr"><span>${esc(c)}</span><span class="t"><i style="width:${(v/pc[0][1]*100).toFixed(1)}%;background:${COL[c]||"#ccc"}"></i></span><span class="v">${fmt(v)} <span class="small">${(v/tot*100).toFixed(0)}%</span></span></div>`).join(""):`<div class="empty">Aún no hay gastos en ${mesNom(mesSel)}.</div>`;
+  dibujar()}
+const svg=$("dsvg");
+function dibujar(){const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const y=+mesSel.slice(0,4),m=+mesSel.slice(5,7),n=new Date(y,m,0).getDate(),v=Array(n).fill(0);
+  for(const g of delMes(mesSel))v[+g.fecha.slice(8)-1]+=g.monto;
+  const mx=Math.max(...v,1),pl=4,pb=20,bw=(W-pl*2)/n,ink=getComputedStyle(document.body).color;let s="";
+  v.forEach((x,i)=>{const h=(H-pb-16)*x/mx,X=pl+i*bw;if(x)s+=`<rect x="${X+1}" y="${H-pb-h}" width="${Math.max(1,bw-2)}" height="${h}" rx="2" fill="#D91023"/>`;
+    if(i===0||(i+1)%(W<520?10:5)===0)s+=`<text x="${X+bw/2}" y="${H-5}" font-size="11" text-anchor="middle" fill="${ink}" opacity=".55">${i+1}</text>`});
+  s+=`<line x1="${pl}" x2="${W-pl}" y1="${H-pb}" y2="${H-pb}" stroke="${ink}" opacity=".2"/>`;
+  const im=v.indexOf(Math.max(...v));if(v[im])s+=`<text x="${Math.min(W-34,Math.max(34,pl+im*bw+bw/2))}" y="12" font-size="12" text-anchor="middle" fill="${ink}">${fmt(v[im])}</text>`;
+  svg.innerHTML=s}
+new ResizeObserver(dibujar).observe($("dfig"));
+$("mes").addEventListener("change",e=>{mesSel=e.target.value;render()});
+let pt;$("pres").addEventListener("input",e=>{clearTimeout(pt);pt=setTimeout(()=>{S.pres[mesSel]=parseFloat(e.target.value)||0;guardar();resumen()},600)});
+
+/* ---------- movimientos ---------- */
+$("fc").innerHTML=`<option value="">Todas</option>`+CATS.map(([c])=>`<option>${c}</option>`).join("");
+$("eC").innerHTML=CATS.map(([c])=>`<option>${c}</option>`).join("");
+function lista(){const q=$("q").value.toLowerCase(),fc=$("fc").value;
+  const a=S.gastos.filter(g=>(!fc||g.categoria===fc)&&(!q||(g.descripcion+" "+g.categoria).toLowerCase().includes(q))).sort((x,y)=>y.fecha.localeCompare(x.fecha)||(y.creado||0)-(x.creado||0));
+  if(!a.length){$("list").innerHTML=`<div class="empty">Sin movimientos todavía.</div>`;return}
+  let h="",dia="";for(const g of a.slice(0,400)){if(g.fecha!==dia){dia=g.fecha;const d=new Date(dia+"T12:00:00");const tot=a.filter(x=>x.fecha===dia).reduce((s,x)=>s+x.monto,0);h+=`<div class="dayh">${d.toLocaleDateString("es-PE",{weekday:"long",day:"numeric",month:"long"})} · ${fmt(tot)}</div>`}
+    h+=`<div class="mv" data-id="${esc(g.id)}"><span class="chip" style="background:${COL[g.categoria]||"#ccc"};text-align:center;margin:0;font-size:11px">${esc(g.categoria.split(" ")[0])}</span><span>${esc(g.descripcion)}</span><span class="a">${fmt(g.monto)}</span></div>`}
+  $("list").innerHTML=h}
+$("q").addEventListener("input",lista);$("fc").addEventListener("change",lista);
+$("list").addEventListener("click",e=>{const r=e.target.closest(".mv");if(r)editar(r.dataset.id)});
+let edId=null,nuevo=null;
+function editar(id){const g=S.gastos.find(x=>x.id===id);if(!g)return;edId=id;nuevo=null;$("eT").textContent="Editar gasto";$("eImg").style.display="none";$("eNota").textContent="";$("eX").textContent="Borrar";$("eD").value=g.descripcion;$("eC").value=g.categoria;$("eM").value=g.monto;$("eF").value=g.fecha;$("sheet").classList.add("on")}
+const cerrar=()=>{$("sheet").classList.remove("on");edId=null;nuevo=null};
+$("xB").addEventListener("click",cerrar);$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")cerrar()});
+$("eS").addEventListener("click",()=>{if(nuevo){guardarBoleta();return}const g=S.gastos.find(x=>x.id===edId);if(!g)return;const m=parseFloat($("eM").value);
+  if(!(m>0)){toast("Pon un monto válido.");return}Object.assign(g,{descripcion:$("eD").value.trim()||g.categoria,categoria:$("eC").value,monto:Math.round(m*100)/100,fecha:$("eF").value||g.fecha});guardar();cerrar();render();toast("Gasto actualizado")});
+$("eX").addEventListener("click",()=>{if(nuevo){cerrar();toast("Boleta descartada");return}const g=S.gastos.find(x=>x.id===edId);if(!g)return;S.gastos=S.gastos.filter(x=>x.id!==edId);guardar();cerrar();render();toast("Gasto borrado",()=>{S.gastos.push(g);guardar();render()})});
+
+/* ---------- boletas: lectura en el celular, sin API ---------- */
+let ocr=null;
+function cargarOCR(){return new Promise((ok,mal)=>{if(window.Tesseract)return ok();const sc=document.createElement("script");sc.src=(window.LUKA_OCR&&window.LUKA_OCR.lib)||"https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";sc.onload=ok;sc.onerror=()=>mal(new Error("red"));document.head.appendChild(sc)})}
+function inclinacion(bmp){ // cuántos grados girar la foto para que las líneas de texto queden rectas
+  const k=Math.min(1,800/Math.max(bmp.width,bmp.height)),w=Math.round(bmp.width*k),h=Math.round(bmp.height*k);
+  const t=document.createElement("canvas");t.width=w;t.height=h;const x=t.getContext("2d",{willReadFrequently:true});x.drawImage(bmp,0,0,w,h);
+  const d=x.getImageData(0,0,w,h).data,W1=w+1,I=new Float64Array(W1*(h+1)),g=new Float32Array(w*h);
+  for(let y=0;y<h;y++){let row=0;for(let q=0;q<w;q++){const o=(y*w+q)*4,v=d[o]*.3+d[o+1]*.59+d[o+2]*.11;g[y*w+q]=v;row+=v;I[(y+1)*W1+q+1]=I[y*W1+q+1]+row}}
+  const r=7,px=[],py=[];
+  for(let y=0;y<h;y++)for(let q=0;q<w;q++){const y0=Math.max(0,y-r),y1=Math.min(h,y+r+1),x0=Math.max(0,q-r),x1=Math.min(w,q+r+1);
+    const m=(I[y1*W1+x1]-I[y0*W1+x1]-I[y1*W1+x0]+I[y0*W1+x0])/((y1-y0)*(x1-x0));if(m-g[y*w+q]>12){px.push(q-w/2);py.push(y-h/2)}}
+  if(px.length<300)return 0;const step=Math.max(1,Math.floor(px.length/60000)),D=Math.ceil(Math.hypot(w,h)),bins=new Float64Array(D+2);
+  const score=a=>{const sn=Math.sin(a*Math.PI/180),cs=Math.cos(a*Math.PI/180);bins.fill(0);
+    for(let i=0;i<px.length;i+=step)bins[Math.round(px[i]*sn+py[i]*cs+D/2)]++;let s=0;for(const b of bins)s+=b*b;return s};
+  let best=0,bv=-1;for(let a=-45;a<=45;a+=1){const v=score(a);if(v>bv){bv=v;best=a}}
+  return Math.abs(best)<1?0:best}
+async function prepararImagen(file){
+  const bmp=await createImageBitmap(file),ang=inclinacion(bmp),rad=ang*Math.PI/180;
+  const k=Math.min(1,2000/Math.max(bmp.width,bmp.height)),w=bmp.width*k,h=bmp.height*k;
+  const W=Math.round(Math.abs(w*Math.cos(rad))+Math.abs(h*Math.sin(rad))),H=Math.round(Math.abs(w*Math.sin(rad))+Math.abs(h*Math.cos(rad)));
+  const c=document.createElement("canvas");c.width=W;c.height=H;
+  const x=c.getContext("2d",{willReadFrequently:true});x.fillStyle="#fff";x.fillRect(0,0,W,H);x.translate(W/2,H/2);x.rotate(rad);x.drawImage(bmp,-w/2,-h/2,w,h);x.setTransform(1,0,0,1,0,0);
+  const im=x.getImageData(0,0,W,H),d=im.data;let mn=255,mx=0;
+  for(let i=0;i<d.length;i+=4){const g=d[i]*.299+d[i+1]*.587+d[i+2]*.114;d[i]=g;if(g<mn)mn=g;if(g>mx)mx=g}
+  const r=Math.max(1,mx-mn);for(let i=0;i<d.length;i+=4){const v=Math.max(0,Math.min(255,(d[i]-mn)*255/r));d[i]=d[i+1]=d[i+2]=v}
+  x.putImageData(im,0,0);
+  const t=document.createElement("canvas"),kt=Math.min(1,320/Math.max(bmp.width,bmp.height));t.width=Math.round(bmp.width*kt);t.height=Math.round(bmp.height*kt);t.getContext("2d").drawImage(bmp,0,0,t.width,t.height);
+  return {c,thumb:t.toDataURL("image/jpeg",.6)}}
+$("camB").addEventListener("click",()=>$("camF").click());
+$("camF").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  toast("Leyendo tu boleta… 0%");
+  try{await cargarOCR();const {c,thumb}=await prepararImagen(f);
+    if(!ocr)ocr=await Tesseract.createWorker("spa",1,{...(window.LUKA_OCR||{}),logger:m=>{if(m.status==="recognizing text")toast("Leyendo tu boleta… "+Math.round(m.progress*100)+"%");else if(/load/.test(m.status))toast("Preparando el lector (solo la 1.ª vez)…")}});
+    const {data}=await ocr.recognize(c);const r=P.leerBoleta(data.text,hoy());
+    nuevo={...r,thumb};$("toast").classList.remove("on");
+    $("eT").textContent="Revisa tu boleta";$("eImg").src=thumb;$("eImg").style.display="block";
+    $("eNota").textContent=r.monto==null?"No encontré el total: escríbelo tú.":r.confianza==="alta"?"Revisa que el total sea correcto y guarda.":"No estoy seguro del total: compáralo con la foto.";
+    $("eD").value=r.descripcion;$("eC").value=r.categoria;$("eM").value=r.monto??"";$("eF").value=r.fecha;$("eX").textContent="Descartar";$("sheet").classList.add("on");
+  }catch(err){toast(err&&err.message==="red"?"Necesitas internet la primera vez para leer boletas.":"No pude leer la foto. Prueba con más luz y la boleta recta.")}});
+function guardarBoleta(){const m=parseFloat($("eM").value);if(!(m>0)){toast("Escribe el total de la boleta.");return}
+  const o={id:nid(),creado:Date.now(),origen:"boleta",monto:Math.round(m*100)/100,categoria:$("eC").value,descripcion:$("eD").value.trim()||"Compra con boleta",fecha:$("eF").value||hoy()};
+  S.gastos.push(o);S.chat.push({de:"yo",img:nuevo.thumb});S.chat.push({de:"bot",ids:[o.id]});
+  if(S.chat.length>300)S.chat=S.chat.slice(-300);
+  const conImg=S.chat.filter(c=>c.img);if(conImg.length>25)conImg.slice(0,conImg.length-25).forEach(c=>{c.img=null;c.t="📷 Boleta";});
+  guardar();cerrar();render();abajo();toast("Boleta registrada · "+fmt(o.monto))}
+
+/* ---------- estado de cuenta y respaldo ---------- */
+function bajar(nombre,data,tipo){const u=URL.createObjectURL(new Blob([data],{type:tipo}));const a=document.createElement("a");a.href=u;a.download=nombre;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+function estado(){const a=delMes(mesSel).sort((x,y)=>x.fecha.localeCompare(y.fecha)),tot=a.reduce((s,g)=>s+g.monto,0),pc=porCat(a),pr=+S.pres[mesSel]||0;
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Estado de cuenta ${mesNom(mesSel)}</title><style>body{font:14px/1.5 Arial,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#111}h1{font-size:22px;margin:0}table{width:100%;border-collapse:collapse;margin:12px 0}td,th{padding:6px 8px;border-bottom:1px solid #ddd;text-align:left}.r{text-align:right;white-space:nowrap}.big{font-size:28px;font-weight:bold;background:#fde9eb;border-left:6px solid #D91023;padding:12px 16px;border-radius:10px;margin:14px 0}h1{color:#D91023}.np{margin:10px 0}@media print{.np{display:none}}</style></head><body>
+<div class="np"><button onclick="print()" style="font-size:16px;padding:10px 16px">Guardar como PDF / Imprimir</button></div>
+<h1>Estado de cuenta de egresos</h1><p>${mesNom(mesSel)} · generado el ${hoy()} con Luka</p><div class="big">Total gastado: ${fmt(tot)}</div>
+<p>Movimientos: ${a.length}${pr?` · Presupuesto: ${fmt(pr)} · ${tot<=pr?"Saldo a favor: "+fmt(pr-tot):"Exceso: "+fmt(tot-pr)}`:""}</p>
+<h2>Por categoría</h2><table><tr><th>Categoría</th><th class="r">Monto</th><th class="r">%</th></tr>${pc.map(([c,v])=>`<tr><td>${esc(c)}</td><td class="r">${fmt(v)}</td><td class="r">${(v/tot*100).toFixed(1)}%</td></tr>`).join("")}</table>
+<h2>Detalle</h2><table><tr><th>Fecha</th><th>Categoría</th><th>Descripción</th><th class="r">Monto</th></tr>${a.map(g=>`<tr><td>${esc(g.fecha)}</td><td>${esc(g.categoria)}</td><td>${esc(g.descripcion)}</td><td class="r">${fmt(g.monto)}</td></tr>`).join("")}<tr><th colspan="3">Total</th><th class="r">${fmt(tot)}</th></tr></table></body></html>`}
+$("pdfB").addEventListener("click",()=>{if(!delMes(mesSel).length){toast("No hay gastos en este mes.");return}
+  const w=window.open("","_blank");if(w){w.document.write(estado());w.document.close()}else bajar(`Estado de cuenta ${mesSel}.html`,estado(),"text/html")});
+$("csvB").addEventListener("click",()=>{const a=delMes(mesSel);if(!a.length){toast("No hay gastos en este mes.");return}
+  bajar(`Gastos ${mesSel}.csv`,"﻿Fecha;Categoria;Descripcion;Monto\n"+a.sort((x,y)=>x.fecha.localeCompare(y.fecha)).map(g=>[g.fecha,g.categoria,'"'+g.descripcion.replace(/"/g,'""')+'"',g.monto.toFixed(2).replace(".",",")].join(";")).join("\n"),"text/csv")});
+$("bakB").addEventListener("click",()=>bajar(`Luka respaldo ${hoy()}.json`,JSON.stringify(S),"application/json"));
+$("resB").addEventListener("click",()=>$("resF").click());
+$("resF").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{const o=JSON.parse(await f.text());if(!Array.isArray(o.gastos))throw 0;const ids=new Set(S.gastos.map(g=>g.id));let n=0;
+    for(const g of o.gastos)if(g&&g.id&&!ids.has(g.id)&&+g.monto>0&&/^\d{4}-\d\d-\d\d$/.test(g.fecha)){S.gastos.push({id:String(g.id),monto:+g.monto,categoria:COL[g.categoria]?g.categoria:"Otros",descripcion:String(g.descripcion||"").slice(0,80),fecha:g.fecha,creado:+g.creado||0});n++}
+    Object.assign(S.pres,o.pres||{});guardar();render();toast(`Restaurados ${n} gastos`)}catch(err){toast("Ese archivo no es una copia de Luka.")}});
+
+/* ---------- aviso ---------- */
+let tt;function toast(t,undo){$("toastT").textContent=t;$("toastU").style.display=undo?"":"none";$("toastU").onclick=()=>{undo();$("toast").classList.remove("on")};$("toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("on"),undo?5000:2800)}
+
+function render(){burbujas();resumen();lista();if(window.LukaAprende)LukaAprende.render()}
+document.querySelectorAll("[data-goto]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();ver(a.dataset.goto)}));
+
+/* ---------- borrar todo ---------- */
+let borrarArm=0;
+$("delAll").addEventListener("click",()=>{if(Date.now()-borrarArm>4000){borrarArm=Date.now();toast("Toca otra vez para borrar TODOS tus datos");return}
+  borrarArm=0;const ac=S.acepto;S={gastos:[],chat:[],pres:{},aprende:{},acepto:ac};guardar();render();toast("Se borraron tus datos de este celular")});
+
+/* ---------- aprende ---------- */
+if(window.LukaAprende)LukaAprende.init({get S(){return S},guardar,fmt,toast,hoy,CATS,ver});
+
+/* ---------- bienvenida y aceptación de términos ---------- */
+const VERSION_TERMINOS="1.0";
+if(!S.acepto||S.acepto.v!==VERSION_TERMINOS)$("onb").classList.add("on");
+$("onbC").addEventListener("change",e=>{$("onbB").disabled=!e.target.checked});
+$("onbB").addEventListener("click",()=>{S.acepto={v:VERSION_TERMINOS,fecha:new Date().toISOString()};guardar();$("onb").classList.remove("on")});
+
+render();abajo();
+
+/* ---------- instalar ---------- */
+let dip=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dip=e;$("inst").style.display="block"});
+$("inst").addEventListener("click",async()=>{if(!dip)return;dip.prompt();await dip.userChoice;dip=null;$("inst").style.display="none"});
+if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}

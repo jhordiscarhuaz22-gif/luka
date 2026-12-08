@@ -1,13 +1,13 @@
 {
   "name": "Luka · Tus gastos al toque",
   "short_name": "Luka",
-  "description": "Registra tus gastos hablando o con la foto de tu boleta. Gratis.",
+  "description": "App peruana y gratuita para registrar tus gastos por voz o con la foto de tu boleta, con lecciones de planificación financiera.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#ffd23f",
-  "theme_color": "#ffd23f",
+  "background_color": "#D91023",
+  "theme_color": "#D91023",
   "lang": "es-PE",
   "icons": [
     {
@@ -28,5 +28,9 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "categories": [
+    "finance",
+    "education"
   ]
 }
