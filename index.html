@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffd23f">
+<title>Luka · Tus gastos al toque</title>
+<meta name="description" content="Luka: registra tus gastos hablando como en un audio de WhatsApp o con la foto de tu boleta. Gratis.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#0b0b0b;--mut:#666c70;--line:#e5e7e9;--soft:#f3f5f4;--mint:#ffd23f;--green:#0b0b0b;--red:#d8352a;--bub:#fff4c2;--acc:#1f8f5a}
+@media(prefers-color-scheme:dark){:root{--bg:#0c0d0d;--ink:#f2f2f2;--mut:#9aa0a4;--line:#26292b;--soft:#17191a;--bub:#3a3214;--green:#ffd23f;--acc:#ffd23f}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+h1,h2,.num{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;letter-spacing:-.01em}
+h2{font-size:19px;margin:22px 0 10px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 14px}
+.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.small{font-size:13px;color:var(--mut)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* barra superior */
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}
+.logo{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:700;font-size:21px;display:flex;align-items:center;gap:8px}
+.logo i{width:28px;height:28px;border-radius:50%;background:var(--mint);position:relative;box-shadow:inset 0 0 0 3px #0b0b0b}
+.logo i::after{content:"L";position:absolute;inset:0;display:grid;place-items:center;font:700 15px "Space Grotesk",Inter,sans-serif;color:#0b0b0b}
+.logo small{font:500 12px Inter,sans-serif;color:var(--mut);margin-left:2px}
+#inst{display:none;min-height:36px;font-size:14px;background:var(--mint);color:#0b0b0b;border:0}
+main{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+.view{display:none;padding:0 16px 24px;max-width:760px;margin:0 auto}
+.view.on{display:block}
+
+/* chat */
+#feed{padding:14px 0 8px;display:flex;flex-direction:column;gap:8px}
+.b{max-width:86%;padding:9px 12px;border-radius:16px;font-size:15px}
+.me{align-self:flex-end;background:var(--bub);border-bottom-right-radius:4px}
+.bot{align-self:flex-start;background:var(--soft);border-bottom-left-radius:4px}
+.bot .it{display:flex;justify-content:space-between;gap:12px;padding:3px 0;border-top:1px dashed var(--line)}
+.bot .it:first-of-type{border-top:0}
+.bot .it b{font-family:"Space Grotesk",Inter,system-ui,sans-serif;white-space:nowrap}
+.chip{display:inline-block;font-size:12px;padding:1px 8px;border-radius:20px;margin-right:6px;color:#0b0b0b}
+.lnk{border:0;background:none;color:var(--acc);padding:0;min-height:30px;font-size:14px;font-weight:600}
+.hint{margin:20px auto 0;text-align:center;max-width:320px}
+.hint .num{font-size:24px;margin-bottom:6px}
+
+/* compositor tipo WhatsApp */
+.comp{position:relative;display:flex;align-items:flex-end;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
+.comp textarea{flex:1;min-height:48px;max-height:120px;border:1px solid var(--line);border-radius:24px;background:var(--soft);padding:12px 16px;resize:none}
+.mic{width:52px;min-width:52px;height:52px;border-radius:50%;border:0;background:var(--green);color:var(--mint);display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .15s}
+.mic.rec{transform:scale(1.35);background:var(--red)}
+.cam{width:44px;min-width:44px;height:48px;border:0;background:none;color:var(--mut);padding:0;display:grid;place-items:center}
+.thumb{max-width:200px;max-height:220px;border-radius:12px;display:block}
+#eImg{max-height:120px;border-radius:10px;display:none;margin:8px 0 0}
+.recbar{position:absolute;inset:0 76px 0 10px;display:none;align-items:center;gap:10px;padding:0 6px;background:var(--bg);font-size:15px}
+.recbar.on{display:flex}.recbar.on~textarea,.comp:has(.recbar.on) textarea{visibility:hidden}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--red);animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.2}}
+.live{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut)}
+.lock{position:absolute;right:16px;bottom:84px;width:44px;padding:10px 0;border-radius:22px;background:var(--soft);border:1px solid var(--line);display:none;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--mut)}
+.lock.on{display:flex}.lock.hit{background:var(--mint);color:#0b0b0b}
+#stopB{display:none;background:var(--red);color:#fff;border:0;border-radius:24px}
+
+/* navegación inferior */
+nav{display:flex;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);background:var(--bg)}
+nav button{flex:1;border:0;border-radius:0;background:none;min-height:54px;font-size:13px;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav button.on{color:var(--ink);font-weight:600}
+nav svg{width:22px;height:22px}
+
+/* resumen */
+.hero{background:var(--mint);color:#0b0b0b;border-radius:22px;padding:18px;margin-top:14px}
+.tot{font-size:clamp(42px,12vw,64px);line-height:1;margin:6px 0}
+.lab{font-size:14px;opacity:.75}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.kp div{background:rgba(255,255,255,.55);border-radius:14px;padding:9px 11px}
+.kp b{display:block;font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:10px;border-radius:6px;background:rgba(0,0,0,.12);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:#0b0b0b}
+.pres{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.pres input{width:110px;min-height:38px;border-radius:10px;border:1px solid rgba(0,0,0,.25);background:rgba(255,255,255,.7);padding:0 8px;color:#0b0b0b}
+#mes{min-height:40px;border-radius:12px;border:1px solid rgba(0,0,0,.2);background:rgba(255,255,255,.6);color:#0b0b0b;padding:0 8px}
+.cr{display:grid;grid-template-columns:104px minmax(0,1fr) 92px;gap:10px;align-items:center;margin:9px 0;font-size:15px}
+.cr .t{height:12px;background:var(--soft);border-radius:6px;overflow:hidden}.cr .t i{display:block;height:100%;border-radius:6px}
+.cr .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fig{position:relative;height:170px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.empty{color:var(--mut);padding:14px 0}
+
+/* movimientos */
+.tools{display:flex;gap:8px;margin-top:14px}
+.tools input,.tools select{min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 10px}
+.tools input{flex:1}
+.mv{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.mv .d{font-size:13px;color:var(--mut);line-height:1.2}
+.mv .a{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:700;white-space:nowrap}
+.dayh{font-size:13px;color:var(--mut);margin-top:14px}
+
+/* hoja de edición */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:flex-end;z-index:9}
+.sheet.on{display:flex}
+.card{background:var(--bg);width:100%;max-width:560px;margin:0 auto;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.card label{display:block;font-size:13px;color:var(--mut);margin-top:10px}
+.card input,.card select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 12px;margin-top:4px}
+.toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;font-size:14px;display:none;align-items:center;gap:12px;z-index:10;max-width:92vw}
+.toast.on{display:flex}#toastT{white-space:nowrap}.toast button{min-height:32px;background:none;border:0;color:var(--mint);font-weight:600;padding:0}
+</style>
+</head>
+<body>
+<div class="top"><div class="logo"><i></i>Luka<small>tus gastos al toque</small></div><button id="inst">Instalar app</button></div>
+
+<main id="main">
+  <section class="view on" id="v-chat">
+    <div id="feed"></div>
+  </section>
+
+  <section class="view" id="v-res">
+    <div class="hero">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="lab">Gastado en</span><select id="mes" aria-label="Mes"></select></div>
+      <div class="tot num" id="tot">S/ 0.00</div>
+      <div class="lab" id="cmp"></div>
+      <div class="pres"><span class="lab">Presupuesto S/</span><input id="pres" type="number" min="0" step="10" inputmode="decimal" aria-label="Presupuesto del mes"><span class="lab" id="presTxt"></span></div>
+      <div class="bar"><i id="presBar" style="width:0"></i></div>
+      <div class="kp">
+        <div><span class="lab">Promedio diario</span><b id="k1">–</b></div>
+        <div><span class="lab">Movimientos</span><b id="k2">–</b></div>
+        <div><span class="lab">Mayor categoría</span><b id="k3">–</b></div>
+        <div><span class="lab">Gasto más alto</span><b id="k4">–</b></div>
+      </div>
+    </div>
+    <h2>En qué se va</h2><div id="cats"></div>
+    <h2>Gasto por día</h2><div class="fig" id="dfig"><svg id="dsvg" role="img" aria-label="Gasto por día"></svg></div>
+    <h2>Estado de cuenta</h2>
+    <p class="small" style="margin:0">Resumen del mes con totales por categoría y el detalle de cada gasto.</p>
+    <div class="acts"><button class="pri" id="pdfB">Ver / guardar PDF</button><button id="csvB">Excel (CSV)</button></div>
+    <h2>Respaldo</h2>
+    <p class="small" style="margin:0">Tus gastos viven en este celular. Guarda una copia de vez en cuando por si cambias de equipo.</p>
+    <div class="acts"><button id="bakB">Descargar copia</button><button id="resB">Restaurar copia</button><input id="resF" type="file" accept=".json,application/json" hidden></div>
+  </section>
+
+  <section class="view" id="v-mov">
+    <div class="tools"><input id="q" type="search" placeholder="Buscar…" aria-label="Buscar"><select id="fc" aria-label="Categoría"><option value="">Todas</option></select></div>
+    <div id="list"></div>
+  </section>
+</main>
+
+<div class="lock" id="lock" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>▲</div>
+<div class="comp" id="comp">
+  <button class="cam" id="camB" aria-label="Foto de boleta"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button><input id="camF" type="file" accept="image/*" hidden>
+  <textarea id="txt" rows="1" placeholder="Escribe: comida 1.50, pasaje 2…"></textarea>
+  <div class="recbar" id="recbar"><span class="dot"></span><span id="tm">0:00</span><span class="live" id="live">Desliza ◀ para cancelar</span></div>
+  <button id="stopB">Enviar</button>
+  <button class="mic" id="mic" aria-label="Mantén presionado para hablar">
+    <svg id="icMic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+    <svg id="icSend" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg>
+  </button>
+</div>
+<nav>
+  <button class="on" data-v="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H8l-4 4z"/></svg>Registrar</button>
+  <button data-v="res"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Resumen</button>
+  <button data-v="mov"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Movimientos</button>
+</nav>
+
+<div class="sheet" id="sheet"><div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center"><strong class="num" style="font-size:19px" id="eT">Editar gasto</strong><button id="xB" style="border:0">✕</button></div>
+  <img id="eImg" alt="Boleta"><div class="small" id="eNota"></div>
+  <label>Descripción<input id="eD"></label>
+  <label>Categoría<select id="eC"></select></label>
+  <label>Monto (S/)<input id="eM" type="number" step="0.01" inputmode="decimal"></label>
+  <label>Fecha<input id="eF" type="date"></label>
+  <div class="acts" style="margin-top:16px"><button class="pri" id="eS" style="flex:1">Guardar</button><button id="eX" style="color:var(--red)">Borrar</button></div>
+</div></div>
+<div class="toast" id="toast"><span id="toastT"></span><button id="toastU">Deshacer</button></div>
+
+<script src="parser.js"></script>
+<script>
+{
+const P=window.BolsilloParser,CATS=P.CATS,COL=Object.fromEntries(CATS);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const hoy=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const MES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","setiembre","octubre","noviembre","diciembre"];
+const mesNom=k=>MES[+k.slice(5,7)-1]+" "+k.slice(0,4);
+const fmt=n=>"S/ "+(Math.round(n*100)/100).toLocaleString("es-PE",{minimumFractionDigits:2,maximumFractionDigits:2});
+const nid=()=>"g"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+/* ---------- datos (en el celular) ---------- */
+let S={gastos:[],chat:[],pres:{}};
+try{S={...S,...JSON.parse(localStorage.getItem("luka.v1")||localStorage.getItem("bolsillo.v1")||"{}")}}catch(e){}
+const guardar=()=>{try{localStorage.setItem("luka.v1",JSON.stringify(S))}catch(e){toast("No se pudo guardar en el celular.")}};
+let mesSel=hoy().slice(0,7);
+
+/* ---------- vistas ---------- */
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>ver(b.dataset.v)));
+function ver(v){document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
+  $("comp").style.display=v==="chat"?"flex":"none";$("toast").classList.remove("on");render();if(v==="chat")abajo()}
+const abajo=()=>requestAnimationFrame(()=>{$("main").scrollTop=1e9});
+
+/* ---------- chat ---------- */
+function burbujas(){
+  const f=$("feed");
+  if(!S.chat.length){f.innerHTML=`<div class="hint"><div class="num">¿En qué se fue la luka hoy?</div><div class="small">Mantén presionado el micrófono y di, por ejemplo: <b>“comida 1.50, pasaje 2, bebidas 3 y 4 de impresiones”</b>. Suelta para registrar. Desliza hacia arriba para hablar sin presionar.<br><br>📷 También puedes mandar la foto de tu boleta, factura o captura de Yape/Plin.</div></div>`;return}
+  f.innerHTML=S.chat.slice(-60).map(m=>{
+    if(m.de==="yo")return m.img?`<div class="b me" style="padding:4px"><img class="thumb" src="${m.img.startsWith("data:image/")?m.img:""}" alt="Boleta"></div>`:`<div class="b me">${m.voz?"🎤 ":""}${esc(m.t)}</div>`;
+    if(!m.ids||!m.ids.length)return `<div class="b bot">${esc(m.t)}</div>`;
+    const gs=m.ids.map(id=>S.gastos.find(g=>g.id===id)).filter(Boolean);
+    if(!gs.length)return `<div class="b bot small">Gastos borrados.</div>`;
+    const tot=gs.reduce((s,g)=>s+g.monto,0);
+    return `<div class="b bot"><div class="small" style="margin-bottom:4px">Registrado${gs.length>1?"s":""} ✓</div>${gs.map(g=>`<div class="it"><span><span class="chip" style="background:${COL[g.categoria]||"#ccc"}">${esc(g.categoria)}</span>${esc(g.descripcion)}</span><b>${fmt(g.monto)}</b></div>`).join("")}${gs.length>1?`<div class="it"><span>Total</span><b>${fmt(tot)}</b></div>`:""}<button class="lnk" data-ed="${esc(gs[0].id)}">Corregir</button></div>`}).join("")}
+$("feed").addEventListener("click",e=>{const id=e.target.dataset.ed;if(id){const m=S.chat.find(c=>c.ids&&c.ids.includes(id));if(m&&m.ids.length>1){ver("mov");toast("Toca el gasto que quieres corregir.")}else editar(id)}});
+
+function procesar(texto,voz){
+  texto=texto.trim();if(!texto)return;
+  const r=P.interpretar(texto,hoy());
+  S.chat.push({de:"yo",t:texto,voz:!!voz});
+  if(!r.length){S.chat.push({de:"bot",t:"No escuché ningún monto 🤔. Prueba: “pasaje 2, almuerzo 9 soles”."})}
+  else{const ids=[];for(const g of r){const o={id:nid(),creado:Date.now(),...g};S.gastos.push(o);ids.push(o.id)}
+    S.chat.push({de:"bot",ids});ultimo=ids}
+  if(S.chat.length>300)S.chat=S.chat.slice(-300);
+  guardar();burbujas();abajo();
+  if(r.length)toast(`${r.length} gasto${r.length>1?"s":""} · ${fmt(r.reduce((s,g)=>s+g.monto,0))}`,()=>{S.gastos=S.gastos.filter(g=>!ultimo.includes(g.id));S.chat.splice(-2,2);guardar();burbujas()});
+}
+let ultimo=[];
+
+/* escribir */
+const txt=$("txt");
+const modoBoton=()=>{const t=txt.value.trim().length>0;$("icMic").style.display=t?"none":"";$("icSend").style.display=t?"":"none"};
+txt.addEventListener("input",()=>{txt.style.height="auto";txt.style.height=Math.min(120,txt.scrollHeight)+"px";modoBoton()});
+txt.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();enviarTexto()}});
+function enviarTexto(){const t=txt.value;txt.value="";txt.style.height="";modoBoton();procesar(t,false)}
+
+/* ---------- audio tipo WhatsApp ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,grabando=false,bloqueado=false,cancelado=false,finalTxt="",parcial="",t0=0,tick=null,x0=0,y0=0;
+function iniciarVoz(){
+  if(!SR){toast("Tu navegador no reconoce voz. Abre Luka en Chrome.");return false}
+  finalTxt="";parcial="";cancelado=false;grabando=true;bloqueado=false;
+  rec=new SR();rec.lang="es-PE";rec.interimResults=true;rec.continuous=true;rec.maxAlternatives=1;
+  rec.onresult=e=>{parcial="";for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)finalTxt+=r[0].transcript+", ";else parcial+=r[0].transcript}
+    $("live").textContent=(finalTxt+parcial).replace(/,\s*$/,"")||"Te escucho…"};
+  rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){toast("Permite el micrófono para Luka en los ajustes del navegador.");terminar(true)}};
+  rec.onend=()=>{if(grabando){try{rec.start()}catch(e){}}else entregar()};
+  try{rec.start()}catch(e){toast("No pude abrir el micrófono.");grabando=false;return false}
+  try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
+  t0=Date.now();$("tm").textContent="0:00";$("live").textContent="Te escucho… desliza ◀ para cancelar";
+  tick=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$("tm").textContent=Math.floor(s/60)+":"+pad(s%60)},500);
+  $("mic").classList.add("rec");$("recbar").classList.add("on");$("lock").classList.add("on");return true}
+function terminar(cancel){
+  if(!grabando)return;cancelado=!!cancel;grabando=false;clearInterval(tick);
+  $("mic").classList.remove("rec");$("recbar").classList.remove("on");$("lock").classList.remove("on","hit");$("stopB").style.display="none";$("mic").style.display="";
+  try{rec.stop()}catch(e){entregar()}
+  setTimeout(()=>{if(rec&&!entregado)entregar()},1800)}
+let entregado=false;
+function entregar(){if(entregado||!rec)return;entregado=true;const t=(finalTxt+parcial).replace(/,\s*$/,"").trim();rec=null;
+  if(cancelado){toast("Audio cancelado");return}
+  if(!t){toast("No te escuché. Mantén presionado mientras hablas.");return}
+  procesar(t,true)}
+
+const mic=$("mic");
+mic.addEventListener("pointerdown",e=>{
+  if(txt.value.trim()){e.preventDefault();enviarTexto();return}
+  e.preventDefault();entregado=false;
+  if(!iniciarVoz())return;x0=e.clientX;y0=e.clientY;try{mic.setPointerCapture(e.pointerId)}catch(err){}});
+mic.addEventListener("pointermove",e=>{if(!grabando||bloqueado)return;
+  const dx=e.clientX-x0,dy=e.clientY-y0;
+  $("lock").classList.toggle("hit",dy<-50);
+  if(dx<-90){terminar(true)}
+  else if(dy<-80){bloqueado=true;$("lock").classList.remove("on","hit");mic.classList.remove("rec");mic.style.display="none";$("stopB").style.display="block";$("live").textContent="Grabando sin manos… toca Enviar";try{navigator.vibrate&&navigator.vibrate(20)}catch(err){}}});
+const soltar=()=>{if(grabando&&!bloqueado){if(Date.now()-t0<600){terminar(true);toast("Mantén presionado para grabar")}else terminar(false)}};
+mic.addEventListener("pointerup",soltar);mic.addEventListener("pointercancel",soltar);
+mic.addEventListener("contextmenu",e=>e.preventDefault());
+$("stopB").addEventListener("click",()=>terminar(false));
+
+/* ---------- resumen ---------- */
+const delMes=k=>S.gastos.filter(g=>g.fecha.slice(0,7)===k);
+const prevK=k=>{let y=+k.slice(0,4),m=+k.slice(5,7)-1;if(!m){m=12;y--}return y+"-"+pad(m)};
+const porCat=a=>{const o={};for(const g of a)o[g.categoria]=(o[g.categoria]||0)+g.monto;return Object.entries(o).sort((x,y)=>y[1]-x[1])};
+function resumen(){
+  const ms=[...new Set([...S.gastos.map(g=>g.fecha.slice(0,7)),hoy().slice(0,7),mesSel])].sort().reverse();
+  $("mes").innerHTML=ms.map(k=>`<option value="${k}"${k===mesSel?" selected":""}>${mesNom(k)}</option>`).join("");
+  const a=delMes(mesSel),tot=a.reduce((s,g)=>s+g.monto,0),ant=delMes(prevK(mesSel)).reduce((s,g)=>s+g.monto,0);
+  $("tot").textContent=fmt(tot);
+  $("cmp").textContent=ant?`${tot>=ant?"▲":"▼"} ${Math.abs((tot-ant)/ant*100).toFixed(0)}% frente a ${mesNom(prevK(mesSel))} (${fmt(ant)})`:"Sin datos del mes anterior";
+  const y=+mesSel.slice(0,4),m=+mesSel.slice(5,7),dias=new Date(y,m,0).getDate(),tr=mesSel===hoy().slice(0,7)?new Date().getDate():dias;
+  $("k1").textContent=fmt(tot/tr);$("k2").textContent=a.length;const pc=porCat(a);$("k3").textContent=pc[0]?pc[0][0]:"–";
+  const mx=a.reduce((r,g)=>!r||g.monto>r.monto?g:r,null);$("k4").textContent=mx?fmt(mx.monto):"–";
+  const pr=+S.pres[mesSel]||0;if(document.activeElement!==$("pres"))$("pres").value=pr||"";
+  $("presBar").style.width=pr?Math.min(100,tot/pr*100)+"%":"0";
+  $("presTxt").textContent=pr?(tot<=pr?`quedan ${fmt(pr-tot)}`:`te pasaste ${fmt(tot-pr)}`):"";
+  $("cats").innerHTML=pc.length?pc.map(([c,v])=>`<div class="cr"><span>${esc(c)}</span><span class="t"><i style="width:${(v/pc[0][1]*100).toFixed(1)}%;background:${COL[c]||"#ccc"}"></i></span><span class="v">${fmt(v)} <span class="small">${(v/tot*100).toFixed(0)}%</span></span></div>`).join(""):`<div class="empty">Aún no hay gastos en ${mesNom(mesSel)}.</div>`;
+  dibujar()}
+const svg=$("dsvg");
+function dibujar(){const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const y=+mesSel.slice(0,4),m=+mesSel.slice(5,7),n=new Date(y,m,0).getDate(),v=Array(n).fill(0);
+  for(const g of delMes(mesSel))v[+g.fecha.slice(8)-1]+=g.monto;
+  const mx=Math.max(...v,1),pl=4,pb=20,bw=(W-pl*2)/n,ink=getComputedStyle(document.body).color;let s="";
+  v.forEach((x,i)=>{const h=(H-pb-16)*x/mx,X=pl+i*bw;if(x)s+=`<rect x="${X+1}" y="${H-pb-h}" width="${Math.max(1,bw-2)}" height="${h}" rx="2" fill="#e0a800"/>`;
+    if(i===0||(i+1)%(W<520?10:5)===0)s+=`<text x="${X+bw/2}" y="${H-5}" font-size="11" text-anchor="middle" fill="${ink}" opacity=".55">${i+1}</text>`});
+  s+=`<line x1="${pl}" x2="${W-pl}" y1="${H-pb}" y2="${H-pb}" stroke="${ink}" opacity=".2"/>`;
+  const im=v.indexOf(Math.max(...v));if(v[im])s+=`<text x="${Math.min(W-34,Math.max(34,pl+im*bw+bw/2))}" y="12" font-size="12" text-anchor="middle" fill="${ink}">${fmt(v[im])}</text>`;
+  svg.innerHTML=s}
+new ResizeObserver(dibujar).observe($("dfig"));
+$("mes").addEventListener("change",e=>{mesSel=e.target.value;render()});
+let pt;$("pres").addEventListener("input",e=>{clearTimeout(pt);pt=setTimeout(()=>{S.pres[mesSel]=parseFloat(e.target.value)||0;guardar();resumen()},600)});
+
+/* ---------- movimientos ---------- */
+$("fc").innerHTML=`<option value="">Todas</option>`+CATS.map(([c])=>`<option>${c}</option>`).join("");
+$("eC").innerHTML=CATS.map(([c])=>`<option>${c}</option>`).join("");
+function lista(){const q=$("q").value.toLowerCase(),fc=$("fc").value;
+  const a=S.gastos.filter(g=>(!fc||g.categoria===fc)&&(!q||(g.descripcion+" "+g.categoria).toLowerCase().includes(q))).sort((x,y)=>y.fecha.localeCompare(x.fecha)||(y.creado||0)-(x.creado||0));
+  if(!a.length){$("list").innerHTML=`<div class="empty">Sin movimientos todavía.</div>`;return}
+  let h="",dia="";for(const g of a.slice(0,400)){if(g.fecha!==dia){dia=g.fecha;const d=new Date(dia+"T12:00:00");const tot=a.filter(x=>x.fecha===dia).reduce((s,x)=>s+x.monto,0);h+=`<div class="dayh">${d.toLocaleDateString("es-PE",{weekday:"long",day:"numeric",month:"long"})} · ${fmt(tot)}</div>`}
+    h+=`<div class="mv" data-id="${esc(g.id)}"><span class="chip" style="background:${COL[g.categoria]||"#ccc"};text-align:center;margin:0;font-size:11px">${esc(g.categoria.split(" ")[0])}</span><span>${esc(g.descripcion)}</span><span class="a">${fmt(g.monto)}</span></div>`}
+  $("list").innerHTML=h}
+$("q").addEventListener("input",lista);$("fc").addEventListener("change",lista);
+$("list").addEventListener("click",e=>{const r=e.target.closest(".mv");if(r)editar(r.dataset.id)});
+let edId=null,nuevo=null;
+function editar(id){const g=S.gastos.find(x=>x.id===id);if(!g)return;edId=id;nuevo=null;$("eT").textContent="Editar gasto";$("eImg").style.display="none";$("eNota").textContent="";$("eX").textContent="Borrar";$("eD").value=g.descripcion;$("eC").value=g.categoria;$("eM").value=g.monto;$("eF").value=g.fecha;$("sheet").classList.add("on")}
+const cerrar=()=>{$("sheet").classList.remove("on");edId=null;nuevo=null};
+$("xB").addEventListener("click",cerrar);$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")cerrar()});
+$("eS").addEventListener("click",()=>{if(nuevo){guardarBoleta();return}const g=S.gastos.find(x=>x.id===edId);if(!g)return;const m=parseFloat($("eM").value);
+  if(!(m>0)){toast("Pon un monto válido.");return}Object.assign(g,{descripcion:$("eD").value.trim()||g.categoria,categoria:$("eC").value,monto:Math.round(m*100)/100,fecha:$("eF").value||g.fecha});guardar();cerrar();render();toast("Gasto actualizado")});
+$("eX").addEventListener("click",()=>{if(nuevo){cerrar();toast("Boleta descartada");return}const g=S.gastos.find(x=>x.id===edId);if(!g)return;S.gastos=S.gastos.filter(x=>x.id!==edId);guardar();cerrar();render();toast("Gasto borrado",()=>{S.gastos.push(g);guardar();render()})});
+
+/* ---------- boletas: lectura en el celular, sin API ---------- */
+let ocr=null;
+function cargarOCR(){return new Promise((ok,mal)=>{if(window.Tesseract)return ok();const sc=document.createElement("script");sc.src=(window.LUKA_OCR&&window.LUKA_OCR.lib)||"https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";sc.onload=ok;sc.onerror=()=>mal(new Error("red"));document.head.appendChild(sc)})}
+function inclinacion(bmp){ // cuántos grados girar la foto para que las líneas de texto queden rectas
+  const k=Math.min(1,800/Math.max(bmp.width,bmp.height)),w=Math.round(bmp.width*k),h=Math.round(bmp.height*k);
+  const t=document.createElement("canvas");t.width=w;t.height=h;const x=t.getContext("2d",{willReadFrequently:true});x.drawImage(bmp,0,0,w,h);
+  const d=x.getImageData(0,0,w,h).data,W1=w+1,I=new Float64Array(W1*(h+1)),g=new Float32Array(w*h);
+  for(let y=0;y<h;y++){let row=0;for(let q=0;q<w;q++){const o=(y*w+q)*4,v=d[o]*.3+d[o+1]*.59+d[o+2]*.11;g[y*w+q]=v;row+=v;I[(y+1)*W1+q+1]=I[y*W1+q+1]+row}}
+  const r=7,px=[],py=[];
+  for(let y=0;y<h;y++)for(let q=0;q<w;q++){const y0=Math.max(0,y-r),y1=Math.min(h,y+r+1),x0=Math.max(0,q-r),x1=Math.min(w,q+r+1);
+    const m=(I[y1*W1+x1]-I[y0*W1+x1]-I[y1*W1+x0]+I[y0*W1+x0])/((y1-y0)*(x1-x0));if(m-g[y*w+q]>12){px.push(q-w/2);py.push(y-h/2)}}
+  if(px.length<300)return 0;const step=Math.max(1,Math.floor(px.length/60000)),D=Math.ceil(Math.hypot(w,h)),bins=new Float64Array(D+2);
+  const score=a=>{const sn=Math.sin(a*Math.PI/180),cs=Math.cos(a*Math.PI/180);bins.fill(0);
+    for(let i=0;i<px.length;i+=step)bins[Math.round(px[i]*sn+py[i]*cs+D/2)]++;let s=0;for(const b of bins)s+=b*b;return s};
+  let best=0,bv=-1;for(let a=-45;a<=45;a+=1){const v=score(a);if(v>bv){bv=v;best=a}}
+  return Math.abs(best)<1?0:best}
+async function prepararImagen(file){
+  const bmp=await createImageBitmap(file),ang=inclinacion(bmp),rad=ang*Math.PI/180;
+  const k=Math.min(1,2000/Math.max(bmp.width,bmp.height)),w=bmp.width*k,h=bmp.height*k;
+  const W=Math.round(Math.abs(w*Math.cos(rad))+Math.abs(h*Math.sin(rad))),H=Math.round(Math.abs(w*Math.sin(rad))+Math.abs(h*Math.cos(rad)));
+  const c=document.createElement("canvas");c.width=W;c.height=H;
+  const x=c.getContext("2d",{willReadFrequently:true});x.fillStyle="#fff";x.fillRect(0,0,W,H);x.translate(W/2,H/2);x.rotate(rad);x.drawImage(bmp,-w/2,-h/2,w,h);x.setTransform(1,0,0,1,0,0);
+  const im=x.getImageData(0,0,W,H),d=im.data;let mn=255,mx=0;
+  for(let i=0;i<d.length;i+=4){const g=d[i]*.299+d[i+1]*.587+d[i+2]*.114;d[i]=g;if(g<mn)mn=g;if(g>mx)mx=g}
+  const r=Math.max(1,mx-mn);for(let i=0;i<d.length;i+=4){const v=Math.max(0,Math.min(255,(d[i]-mn)*255/r));d[i]=d[i+1]=d[i+2]=v}
+  x.putImageData(im,0,0);
+  const t=document.createElement("canvas"),kt=Math.min(1,320/Math.max(bmp.width,bmp.height));t.width=Math.round(bmp.width*kt);t.height=Math.round(bmp.height*kt);t.getContext("2d").drawImage(bmp,0,0,t.width,t.height);
+  return {c,thumb:t.toDataURL("image/jpeg",.6)}}
+$("camB").addEventListener("click",()=>$("camF").click());
+$("camF").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  toast("Leyendo tu boleta… 0%");
+  try{await cargarOCR();const {c,thumb}=await prepararImagen(f);
+    if(!ocr)ocr=await Tesseract.createWorker("spa",1,{...(window.LUKA_OCR||{}),logger:m=>{if(m.status==="recognizing text")toast("Leyendo tu boleta… "+Math.round(m.progress*100)+"%");else if(/load/.test(m.status))toast("Preparando el lector (solo la 1.ª vez)…")}});
+    const {data}=await ocr.recognize(c);const r=P.leerBoleta(data.text,hoy());
+    nuevo={...r,thumb};$("toast").classList.remove("on");
+    $("eT").textContent="Revisa tu boleta";$("eImg").src=thumb;$("eImg").style.display="block";
+    $("eNota").textContent=r.monto==null?"No encontré el total: escríbelo tú.":r.confianza==="alta"?"Revisa que el total sea correcto y guarda.":"No estoy seguro del total: compáralo con la foto.";
+    $("eD").value=r.descripcion;$("eC").value=r.categoria;$("eM").value=r.monto??"";$("eF").value=r.fecha;$("eX").textContent="Descartar";$("sheet").classList.add("on");
+  }catch(err){toast(err&&err.message==="red"?"Necesitas internet la primera vez para leer boletas.":"No pude leer la foto. Prueba con más luz y la boleta recta.")}});
+function guardarBoleta(){const m=parseFloat($("eM").value);if(!(m>0)){toast("Escribe el total de la boleta.");return}
+  const o={id:nid(),creado:Date.now(),origen:"boleta",monto:Math.round(m*100)/100,categoria:$("eC").value,descripcion:$("eD").value.trim()||"Compra con boleta",fecha:$("eF").value||hoy()};
+  S.gastos.push(o);S.chat.push({de:"yo",img:nuevo.thumb});S.chat.push({de:"bot",ids:[o.id]});
+  if(S.chat.length>300)S.chat=S.chat.slice(-300);
+  const conImg=S.chat.filter(c=>c.img);if(conImg.length>25)conImg.slice(0,conImg.length-25).forEach(c=>{c.img=null;c.t="📷 Boleta";});
+  guardar();cerrar();render();abajo();toast("Boleta registrada · "+fmt(o.monto))}
+
+/* ---------- estado de cuenta y respaldo ---------- */
+function bajar(nombre,data,tipo){const u=URL.createObjectURL(new Blob([data],{type:tipo}));const a=document.createElement("a");a.href=u;a.download=nombre;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+function estado(){const a=delMes(mesSel).sort((x,y)=>x.fecha.localeCompare(y.fecha)),tot=a.reduce((s,g)=>s+g.monto,0),pc=porCat(a),pr=+S.pres[mesSel]||0;
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Estado de cuenta ${mesNom(mesSel)}</title><style>body{font:14px/1.5 Arial,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#111}h1{font-size:22px;margin:0}table{width:100%;border-collapse:collapse;margin:12px 0}td,th{padding:6px 8px;border-bottom:1px solid #ddd;text-align:left}.r{text-align:right;white-space:nowrap}.big{font-size:28px;font-weight:bold;background:#b8f5d0;padding:12px 16px;border-radius:10px;margin:14px 0}.np{margin:10px 0}@media print{.np{display:none}}</style></head><body>
+<div class="np"><button onclick="print()" style="font-size:16px;padding:10px 16px">Guardar como PDF / Imprimir</button></div>
+<h1>Estado de cuenta de egresos</h1><p>${mesNom(mesSel)} · generado el ${hoy()} con Luka</p><div class="big">Total gastado: ${fmt(tot)}</div>
+<p>Movimientos: ${a.length}${pr?` · Presupuesto: ${fmt(pr)} · ${tot<=pr?"Saldo a favor: "+fmt(pr-tot):"Exceso: "+fmt(tot-pr)}`:""}</p>
+<h2>Por categoría</h2><table><tr><th>Categoría</th><th class="r">Monto</th><th class="r">%</th></tr>${pc.map(([c,v])=>`<tr><td>${esc(c)}</td><td class="r">${fmt(v)}</td><td class="r">${(v/tot*100).toFixed(1)}%</td></tr>`).join("")}</table>
+<h2>Detalle</h2><table><tr><th>Fecha</th><th>Categoría</th><th>Descripción</th><th class="r">Monto</th></tr>${a.map(g=>`<tr><td>${esc(g.fecha)}</td><td>${esc(g.categoria)}</td><td>${esc(g.descripcion)}</td><td class="r">${fmt(g.monto)}</td></tr>`).join("")}<tr><th colspan="3">Total</th><th class="r">${fmt(tot)}</th></tr></table></body></html>`}
+$("pdfB").addEventListener("click",()=>{if(!delMes(mesSel).length){toast("No hay gastos en este mes.");return}
+  const w=window.open("","_blank");if(w){w.document.write(estado());w.document.close()}else bajar(`Estado de cuenta ${mesSel}.html`,estado(),"text/html")});
+$("csvB").addEventListener("click",()=>{const a=delMes(mesSel);if(!a.length){toast("No hay gastos en este mes.");return}
+  bajar(`Gastos ${mesSel}.csv`,"﻿Fecha;Categoria;Descripcion;Monto\n"+a.sort((x,y)=>x.fecha.localeCompare(y.fecha)).map(g=>[g.fecha,g.categoria,'"'+g.descripcion.replace(/"/g,'""')+'"',g.monto.toFixed(2).replace(".",",")].join(";")).join("\n"),"text/csv")});
+$("bakB").addEventListener("click",()=>bajar(`Luka respaldo ${hoy()}.json`,JSON.stringify(S),"application/json"));
+$("resB").addEventListener("click",()=>$("resF").click());
+$("resF").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{const o=JSON.parse(await f.text());if(!Array.isArray(o.gastos))throw 0;const ids=new Set(S.gastos.map(g=>g.id));let n=0;
+    for(const g of o.gastos)if(g&&g.id&&!ids.has(g.id)&&+g.monto>0&&/^\d{4}-\d\d-\d\d$/.test(g.fecha)){S.gastos.push({id:String(g.id),monto:+g.monto,categoria:COL[g.categoria]?g.categoria:"Otros",descripcion:String(g.descripcion||"").slice(0,80),fecha:g.fecha,creado:+g.creado||0});n++}
+    Object.assign(S.pres,o.pres||{});guardar();render();toast(`Restaurados ${n} gastos`)}catch(err){toast("Ese archivo no es una copia de Luka.")}});
+
+/* ---------- aviso ---------- */
+let tt;function toast(t,undo){$("toastT").textContent=t;$("toastU").style.display=undo?"":"none";$("toastU").onclick=()=>{undo();$("toast").classList.remove("on")};$("toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("on"),undo?5000:2800)}
+
+function render(){burbujas();resumen();lista()}
+render();abajo();
+
+/* ---------- instalar ---------- */
+let dip=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dip=e;$("inst").style.display="block"});
+$("inst").addEventListener("click",async()=>{if(!dip)return;dip.prompt();await dip.userChoice;dip=null;$("inst").style.display="none"});
+if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>
