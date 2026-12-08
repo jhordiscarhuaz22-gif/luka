@@ -1,8 +1,8 @@
 // Bolsillo: convierte frases habladas o escritas en gastos.
 (function (root) {
   const CATS = [
-    ["Comida", "#ffb36b"], ["Bebidas", "#7fd3ff"], ["Transporte", "#8be0b0"], ["Estudio", "#c9b6ff"],
-    ["Gustos y ocio", "#ff9fc4"], ["Salud", "#9ff0e6"], ["Servicios", "#ffe27a"], ["Otros", "#cfd4d8"]
+    ["Comida", "#ffb98a"], ["Bebidas", "#86d7f0"], ["Transporte", "#a9c3ff"], ["Estudio", "#cdb8ff"],
+    ["Gustos y ocio", "#ffa8c8"], ["Salud", "#8fe3b5"], ["Servicios", "#ffe08a"], ["Otros", "#cfd4d8"]
   ];
   const KW = [
     ["Transporte", /pasaj|bus\b|buses|combi|micro\b|taxi|uber|indrive|didi|cabify|metro|tren|corredor|metropolitano|gasolina|mototaxi|colectivo|movilidad|peaje|cochera/i],

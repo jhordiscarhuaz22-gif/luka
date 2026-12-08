@@ -45,7 +45,7 @@
   // ---------- lecciones ----------
   const L = [
     {
-      id: "anotar", min: 3, tit: "Por qué anotar cada sol",
+      id: "anotar", mas: "presupuesto", min: 3, tit: "Por qué anotar cada sol",
       sub: "Los gastos hormiga y el primer paso para ordenarte",
       html: () => {
         const h = hormiga();
@@ -59,7 +59,7 @@
       q: { p: "Si gastas S/ 4 diarios en algo pequeño, ¿cuánto suma en un año?", o: ["S/ 480", "S/ 1,460", "S/ 120"], c: 1, e: "S/ 4 × 365 días = S/ 1,460. Por eso los gastos pequeños importan." }
     },
     {
-      id: "presupuesto", min: 4, tit: "Arma tu presupuesto con la regla 50/30/20",
+      id: "presupuesto", mas: "presupuesto", min: 4, tit: "Arma tu presupuesto con la regla 50/30/20",
       sub: "Necesidades, gustos y ahorro en tres bolsas",
       html: () => `<p>Un presupuesto es un plan de lo que harás con tu dinero <b>antes</b> de gastarlo. La regla 50/30/20 es una forma sencilla de empezar:</p>
 <ul><li><b>50 % para necesidades:</b> comida básica, pasajes, estudios, salud, servicios, alquiler.</li><li><b>30 % para gustos:</b> salidas, ropa que no es urgente, delivery, suscripciones.</li><li><b>20 % para ahorro y deudas:</b> tu fondo de emergencia, metas y adelantos de deuda.</li></ul>
@@ -70,7 +70,27 @@
       q: { p: "Con un ingreso de S/ 1,200, ¿cuánto separarías para ahorro según 50/30/20?", o: ["S/ 240", "S/ 360", "S/ 600"], c: 0, e: "El 20 % de S/ 1,200 es S/ 240." }
     },
     {
-      id: "emergencia", min: 4, tit: "Tu fondo de emergencia",
+      id: "pasoapaso", min: 6, tit: "Crea tu presupuesto paso a paso",
+      sub: "Seis pasos, con tus datos de Luka",
+      html: () => {
+        const k = mesActual(), a = gastosMes(k), tot = sumar(a);
+        return `<p>Un presupuesto no es una hoja perfecta: es una <b>decisión anticipada</b> sobre tu dinero. Hazlo así, una vez al mes:</p>
+<ol>
+<li><b>Calcula tu ingreso neto del mes.</b> Lo que de verdad llega a tu bolsillo: sueldo líquido, propinas, cachuelos, propina de tus papás. Si varía, usa el mes más bajo de los últimos tres.</li>
+<li><b>Lista tus gastos fijos.</b> Los que se repiten con el mismo monto: alquiler, plan del celular, pensión, cuota de un crédito, suscripciones.</li>
+<li><b>Estima tus gastos variables.</b> Comida, pasajes, salidas. Aquí Luka te ayuda: ${tot ? `este mes llevas <b>${C.fmt(tot)}</b> registrados` : "registra un mes completo y tendrás el dato real"}.</li>
+<li><b>Decide tu ahorro antes de gastar.</b> Un monto o porcentaje fijo (10 %, 20 %) que separas el día que cobras.</li>
+<li><b>Asigna un tope a cada categoría.</b> Por ejemplo: comida S/ 400, transporte S/ 120, gustos S/ 150. La suma de gastos + ahorro debe ser igual a tu ingreso.</li>
+<li><b>Revisa y ajusta a fin de mes.</b> Compara lo planeado con lo real (el Resumen de Luka lo hace por ti) y corrige el plan del mes siguiente.</li>
+</ol>
+<div class="box idea"><h3>Ejemplo: estudiante con S/ 1,200</h3>Fijos: plan del celular S/ 40 + pasajes S/ 150 = S/ 190 · Comida S/ 450 · Estudio S/ 120 · Gustos S/ 200 · <b>Ahorro S/ 240</b>. Total: S/ 1,200.</div>
+<div class="box hoy"><h3>Para hacer hoy</h3>Pon tu presupuesto del mes en el Resumen y tu ingreso en la calculadora 50/30/20.<br><button class="pri" data-goto2="res" style="margin-top:10px">Poner mi presupuesto</button></div>`;
+      },
+      q: { p: "¿Qué debes hacer primero al armar tu presupuesto?", o: ["Comprar lo que necesitas", "Calcular tu ingreso neto del mes", "Pedir un préstamo"], c: 1, e: "Sin saber cuánto entra, no puedes decidir cuánto puede salir." },
+      mas: "presupuesto"
+    },
+    {
+      id: "emergencia", mas: "ahorro", min: 4, tit: "Tu fondo de emergencia",
       sub: "El colchón que evita que te endeudes",
       html: () => `<p>Un fondo de emergencia es dinero reservado <b>solo para imprevistos</b>: una enfermedad, quedarte sin trabajo, una reparación urgente. Sin él, cualquier problema termina en la tarjeta de crédito o en un préstamo caro.</p>
 <h3>¿Cuánto debería tener?</h3>
@@ -82,7 +102,7 @@
       src: [["Fondo de Seguro de Depósitos: cobertura dic. 2026 (El Peruano)", "https://elperuano.pe/noticia/310329-proteccion-para-los-ahorros-sbs-actualiza-a-s-125100-la-cobertura-del-seguro-de-depositos"], ["Superintendencia de Banca, Seguros y AFP", "https://www.sbs.gob.pe"]]
     },
     {
-      id: "metas", min: 3, tit: "Metas de ahorro que sí se cumplen",
+      id: "metas", mas: "ahorro", min: 3, tit: "Metas de ahorro que sí se cumplen",
       sub: "Cómo convertir un deseo en un plan mensual",
       html: () => `<p>“Quiero ahorrar” no es una meta. “Quiero S/ 2,400 para una laptop en diciembre” sí lo es. Una buena meta es <b>específica, medible, realista y con fecha</b>.</p>
 <p>Con esos datos el plan sale solo: S/ 2,400 en 12 meses son <b>S/ 200 al mes</b>, o unos <b>S/ 6.60 al día</b>. Dividir la meta en montos pequeños la vuelve alcanzable.</p>
@@ -92,7 +112,7 @@
       q: { p: "¿Cuál de estas es una meta bien planteada?", o: ["Ahorrar más este año", "Juntar S/ 900 para mi viaje en junio, guardando S/ 150 al mes", "No gastar en nada"], c: 1, e: "Tiene monto, fecha y un plan mensual." }
     },
     {
-      id: "deudas", min: 5, tit: "Tarjetas y deudas: TEA, TCEA y el pago mínimo",
+      id: "deudas", mas: "deudas", min: 5, tit: "Tarjetas y deudas: TEA, TCEA y el pago mínimo",
       sub: "Lo que de verdad te cuesta un crédito",
       html: () => {
         const a = pagarDeuda(1000, 60, 50), b = pagarDeuda(1000, 60, 150);
@@ -109,7 +129,7 @@
       src: [["Superintendencia de Banca, Seguros y AFP", "https://www.sbs.gob.pe"]]
     },
     {
-      id: "invertir", min: 5, tit: "Ahorrar e invertir en el Perú",
+      id: "invertir", mas: "invertir", min: 5, tit: "Ahorrar e invertir en el Perú",
       sub: "Inflación, TREA, riesgo y el interés compuesto",
       html: () => {
         const a = valorFuturo(100, 10, 0), b = valorFuturo(100, 10, 6);
@@ -128,7 +148,7 @@
       src: [["Banco Central de Reserva del Perú", "https://www.bcrp.gob.pe"], ["Superintendencia del Mercado de Valores", "https://www.smv.gob.pe"], ["Superintendencia de Banca, Seguros y AFP", "https://www.sbs.gob.pe"]]
     },
     {
-      id: "estafas", min: 4, tit: "Cuida tu plata de estafas",
+      id: "estafas", mas: "estafas", min: 4, tit: "Cuida tu plata de estafas",
       sub: "Yape, links falsos y negocios “demasiado buenos”",
       html: () => `<p>Las estafas cambian de forma, pero casi siempre buscan lo mismo: que entregues tus claves o que transfieras dinero con prisa.</p>
 <h3>Reglas de oro</h3>
@@ -148,6 +168,55 @@
     }
   ];
 
+
+  // ---------- biblioteca: libros, videos, cursos y guías ----------
+  const YT = q => "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
+  const BIB = {
+    oficial: { t: "Cursos y guías gratuitas (Perú)", items: [
+      ["Curso virtual “Cómo elaborar tu presupuesto” · SBS", "https://www.sbs.gob.pe/educacion-financiera/Recursos-digitales/campus-virtual", "Curso gratuito de unos 25 minutos con constancia al aprobarlo.", ["presupuesto"]],
+      ["Guía “Domina tus finanzas” · SBS (PDF)", "https://www.sbs.gob.pe/portals/3/educacion-financiera-pdf/GUIA_DOMINA_TUS_FINANZAS.pdf", "Ahorro, crédito y presupuesto familiar explicados paso a paso.", ["presupuesto", "ahorro", "deudas"]],
+      ["Finanzas para Ti · SBS", "https://www.sbs.gob.pe/educacion-financiera/finanzas-para-ti", "Programa gratuito de educación financiera para jóvenes y adultos.", ["presupuesto", "ahorro"]],
+      ["Material educativo de la SBS", "https://www.sbs.gob.pe/material-de-educacion-financiera", "Cartillas, historietas y videos cortos sobre ahorro, seguros y jubilación.", ["ahorro", "estafas"]],
+      ["Portal de Educación Financiera · SBS", "https://www.sbs.gob.pe/educacion-financiera", "Puerta de entrada a todos los programas y recursos de la SBS.", ["invertir", "deudas"]],
+      ["EducaMEF · Ministerio de Economía y Finanzas", "https://www.gob.pe/institucion/mef/campa%C3%B1as/142897-educamef", "Campaña del MEF para tomar decisiones económicas informadas.", ["presupuesto"]]
+    ]},
+    videos: { t: "Videos", items: [
+      ["Cuatro métodos para hacer tu presupuesto · Vanguard (4 min, en español)", "https://ownyourfuture.vanguard.com/content/es/learn/financial-planning/identify-your-personal-budgeting-style.html", "Compara métodos de presupuesto y te ayuda a elegir el tuyo.", ["presupuesto"]],
+      ["Cómo hacer tu presupuesto personal en 4 pasos · CaixaBank", "https://www.caixabank.es/particular/cultura-financiera/como-hacer-tu-presupuesto-personal-en-4-pasos.html", "Video corto: ingresos, gastos, equilibrio y control.", ["presupuesto"]],
+      ["Buscar en YouTube: cómo hacer un presupuesto personal", YT("cómo hacer un presupuesto personal paso a paso"), "Videos tutoriales en español para armar tu primer presupuesto.", ["presupuesto"]],
+      ["Buscar en YouTube: regla 50/30/20 explicada", YT("regla 50 30 20 explicada"), "Ejemplos de cómo repartir tu ingreso en tres bolsas.", ["presupuesto"]],
+      ["Buscar en YouTube: fondo de emergencia", YT("fondo de emergencia cuánto ahorrar"), "Cuánto guardar y dónde, con ejemplos.", ["ahorro"]],
+      ["Buscar en YouTube: TCEA y tarjetas de crédito en Perú", YT("TCEA tarjeta de crédito Perú explicación"), "Cómo leer el costo real de un crédito.", ["deudas"]],
+      ["Buscar en YouTube: interés compuesto explicado", YT("interés compuesto explicado fácil"), "El efecto de dejar crecer tu dinero con el tiempo.", ["invertir"]]
+    ]},
+    libros: { t: "Libros recomendados", items: [
+      ["La psicología del dinero · Morgan Housel", null, "Por qué nuestras decisiones con el dinero dependen más del comportamiento que de las fórmulas. Ideal para empezar.", ["presupuesto", "invertir"]],
+      ["El hombre más rico de Babilonia · George S. Clason", null, "Clásico corto en forma de fábulas: “págate primero” y vivir con menos de lo que ganas.", ["ahorro"]],
+      ["Pequeño cerdo capitalista · Sofía Macías", null, "Finanzas personales para jóvenes latinoamericanos, con humor y ejemplos cotidianos.", ["presupuesto", "deudas"]],
+      ["Tu dinero o tu vida · Vicki Robin y Joe Dominguez", null, "Un método para relacionar tus gastos con las horas de vida que te cuestan.", ["presupuesto"]],
+      ["Finanzas personales para Dummies · Eric Tyson", null, "Manual práctico y completo: presupuesto, deudas, seguros e inversión.", ["deudas", "invertir"]],
+      ["Padre rico, padre pobre · Robert Kiyosaki", null, "Muy popular para motivarse con la idea de activos y pasivos; léelo con espíritu crítico, no como guía de inversión.", ["invertir"]],
+      ["El inversor inteligente · Benjamin Graham", null, "El clásico de la inversión prudente a largo plazo. Más avanzado: para cuando ya tengas tu fondo de emergencia.", ["invertir"]]
+    ]},
+    guias: { t: "Artículos y guías", items: [
+      ["Guía práctica para elaborar un presupuesto paso a paso · Economipedia", "https://economipedia.com/guia/guia-practica-como-elaborar-un-presupuesto-paso-a-paso", "Registro de ingresos y gastos, trucos y cómo interpretar tu presupuesto.", ["presupuesto"]],
+      ["Relación de entidades autorizadas · SBS", "https://www.sbs.gob.pe/educacion-financiera", "Verifica que una entidad esté autorizada antes de depositar tu dinero.", ["estafas"]],
+      ["Superintendencia del Mercado de Valores (SMV)", "https://www.smv.gob.pe", "Información para inversionistas y alertas sobre empresas no autorizadas.", ["invertir", "estafas"]]
+    ]}
+  };
+  function itemHTML(it) {
+    const [t, u, d] = it;
+    return `<div class="bi">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>` : `<b>📖 ${esc(t)}</b>`}<span class="small">${esc(d)}</span></div>`;
+  }
+  function biblioteca() {
+    return Object.values(BIB).map(g => `<h3>${esc(g.t)}</h3><div class="bl">${g.items.map(itemHTML).join("")}</div>`).join("") +
+      `<p class="small">Los enlaces llevan a sitios externos. Las búsquedas de YouTube muestran videos de distintos autores: prefiere los de entidades oficiales y desconfía de quien promete ganancias rápidas.</p>`;
+  }
+  function paraSaberMas(tag) {
+    const its = Object.values(BIB).flatMap(g => g.items).filter(i => i[3].includes(tag)).slice(0, 4);
+    return its.length ? `<div class="box lib"><h3>Para saber más</h3><div class="bl">${its.map(itemHTML).join("")}</div></div>` : "";
+  }
+
   // ---------- calculadoras ----------
   const CALC = [
     {
@@ -157,7 +226,7 @@
         const ing = parseFloat($("k_ing").value) || 0; C.S.aprende.ingreso = ing || ""; C.guardar();
         if (!ing) { $("k_res").innerHTML = `<div class="res small">Escribe tu ingreso para ver cuánto te corresponde en cada bolsa.</div>`; return; }
         const a = gastosMes(mesActual()), nec = sumar(a, NECESIDADES), gus = sumar(a, GUSTOS), aho = ing - nec - gus;
-        const row = (n, meta, real, extra) => `<div style="margin-top:12px"><div style="display:flex;justify-content:space-between;gap:8px"><b>${n}</b><span class="small" style="white-space:nowrap">${C.fmt(real)} de ${C.fmt(meta)}</span></div><div class="meter"><i style="width:${Math.min(100, meta ? real / meta * 100 : 0).toFixed(0)}%;${real > meta && extra !== "aho" ? "background:#7d0812" : ""}"></i></div></div>`;
+        const row = (n, meta, real, extra) => `<div style="margin-top:12px"><div style="display:flex;justify-content:space-between;gap:8px"><b>${n}</b><span class="small" style="white-space:nowrap">${C.fmt(real)} de ${C.fmt(meta)}</span></div><div class="meter"><i style="width:${Math.min(100, meta ? real / meta * 100 : 0).toFixed(0)}%;${real > meta && extra !== "aho" ? "background:#e8736b" : ""}"></i></div></div>`;
         $("k_res").innerHTML = `<div class="res"><div class="r3"><div><span class="small">Necesidades 50 %</span><b>${C.fmt(ing * .5)}</b></div><div><span class="small">Gustos 30 %</span><b>${C.fmt(ing * .3)}</b></div><div><span class="small">Ahorro 20 %</span><b>${C.fmt(ing * .2)}</b></div></div>
 ${row("Necesidades", ing * .5, nec)}${row("Gustos", ing * .3, gus)}${row("Ahorro posible", ing * .2, Math.max(0, aho), "aho")}
 <p class="small" style="margin:12px 0 0">Con lo registrado este mes. Necesidades: comida, transporte, estudio, salud y servicios. Gustos: bebidas, gustos y ocio, otros. ${aho < 0 ? "<b>Este mes tus gastos superan tu ingreso.</b>" : aho < ing * .2 ? "Te falta para llegar al 20 % de ahorro: revisa tus gustos." : "¡Vas bien con tu ahorro!"}</p></div>`;
@@ -215,6 +284,7 @@ ${row("Necesidades", ing * .5, nec)}${row("Gustos", ing * .3, gus)}${row("Ahorro
     $("ringT").textContent = `${p.h}/${p.t}`;
     $("apTxt").textContent = p.h === p.t ? "¡Completaste todas las lecciones! Repásalas cuando quieras." : p.h ? `Vas ${p.h} de ${p.t} lecciones. ¡Sigue así!` : "Lecciones cortas de planificación, con ejemplos peruanos y calculadoras.";
     $("lecs").innerHTML = L.map((l, i) => `<button class="les${hechas.has(l.id) ? " ok" : ""}" data-l="${l.id}"><span class="n">${hechas.has(l.id) ? "✓" : i + 1}</span><span><strong>${esc(l.tit)}</strong><span class="small">${esc(l.sub)} · ${l.min} min</span></span><span aria-hidden="true">›</span></button>`).join("");
+    if ($("bib") && !$("bib").dataset.ok) { $("bib").innerHTML = biblioteca(); $("bib").dataset.ok = "1"; }
     if (!$("calcs").dataset.ok) {
       $("calcs").innerHTML = CALC.map(c => `<div class="calc" id="${c.id}"><h3>${esc(c.tit)}</h3>${c.form()}</div>`).join("");
       $("calcs").dataset.ok = "1";
@@ -225,7 +295,7 @@ ${row("Necesidades", ing * .5, nec)}${row("Gustos", ing * .3, gus)}${row("Ahorro
     const i = L.findIndex(l => l.id === id); if (i < 0) return; const l = L[i];
     const hechas = new Set(C.S.aprende.hechas || []);
     $("rMeta").textContent = `Lección ${i + 1} de ${L.length} · ${l.min} min`;
-    $("rIn").innerHTML = `<h1 id="rTit">${esc(l.tit)}</h1><p class="small">${esc(l.sub)}</p>${l.html()}
+    $("rIn").innerHTML = `<h1 id="rTit">${esc(l.tit)}</h1><p class="small">${esc(l.sub)}</p>${l.html()}${l.mas ? paraSaberMas(l.mas) : ""}
 <div class="box" style="background:var(--soft)"><h3>Pon a prueba lo aprendido</h3><p style="margin:0">${esc(l.q.p)}</p><div class="qz">${l.q.o.map((o, k) => `<button data-k="${k}">${esc(o)}</button>`).join("")}</div><p class="small" id="qzE" hidden></p></div>
 <button class="pri" id="rOk" style="width:100%;margin-top:8px">${hechas.has(l.id) ? "Lección completada ✓" : "Lo aprendí ✓"}</button>
 ${L[i + 1] ? `<button id="rNext" style="width:100%;margin-top:8px">Siguiente: ${esc(L[i + 1].tit)}</button>` : ""}
@@ -241,7 +311,7 @@ ${l.src ? `<div class="src">Fuentes: ${l.src.map(s => `<a href="${s[1]}" target=
     $("reader").classList.add("on"); $("reader").querySelector(".rbody").scrollTop = 0;
   }
   function cerrar() { $("reader").classList.remove("on"); }
-  function tab(t) { document.querySelectorAll(".tabs2 button").forEach(b => b.classList.toggle("on", b.dataset.t === t)); $("lecs").hidden = t !== "lec"; $("calcs").hidden = t !== "cal"; }
+  function tab(t) { document.querySelectorAll(".tabs2 button").forEach(b => b.classList.toggle("on", b.dataset.t === t)); $("lecs").hidden = t !== "lec"; $("calcs").hidden = t !== "cal"; if ($("bib")) $("bib").hidden = t !== "bib"; }
   function irCalc(id) { cerrar(); C.ver("apr"); tab("cal"); setTimeout(() => { const el = $(id); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); }
 
   function init(ctx) {

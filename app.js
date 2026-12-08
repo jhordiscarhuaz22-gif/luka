@@ -26,7 +26,7 @@ const abajo=()=>requestAnimationFrame(()=>{$("main").scrollTop=1e9});
 /* ---------- chat ---------- */
 function burbujas(){
   const f=$("feed");
-  if(!S.chat.length){f.innerHTML=`<div class="hint"><div class="num">¿En qué se fue la luka hoy?</div><div class="small">Mantén presionado el micrófono y di, por ejemplo: <b>“comida 1.50, pasaje 2, bebidas 3 y 4 de impresiones”</b>. Suelta para registrar. Desliza hacia arriba para hablar sin presionar.<br><br>📷 También puedes mandar la foto de tu boleta, factura o captura de Yape/Plin.</div></div>`;return}
+  if(!S.chat.length){f.innerHTML=`<div class="hint"><div class="num">¿En qué se fue la luka hoy?</div><div class="small"><b>Toca el micrófono</b>, di por ejemplo <b>“menú 12, pasaje 2, gaseosa 3”</b> y se registra solo cuando terminas de hablar. También puedes mantenerlo presionado y soltar.<br><br>📷 Manda la foto de tu boleta, factura o captura de Yape/Plin.</div></div>`;return}
   f.innerHTML=S.chat.slice(-60).map(m=>{
     if(m.de==="yo")return m.img?`<div class="b me" style="padding:4px"><img class="thumb" src="${m.img.startsWith("data:image/")?m.img:""}" alt="Boleta"></div>`:`<div class="b me">${m.voz?"🎤 ":""}${esc(m.t)}</div>`;
     if(!m.ids||!m.ids.length)return `<div class="b bot">${esc(m.t)}</div>`;
@@ -56,47 +56,52 @@ txt.addEventListener("input",()=>{txt.style.height="auto";txt.style.height=Math.
 txt.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();enviarTexto()}});
 function enviarTexto(){const t=txt.value;txt.value="";txt.style.height="";modoBoton();procesar(t,false)}
 
-/* ---------- audio tipo WhatsApp ---------- */
+/* ---------- audio: mantén presionado o toca una vez (se envía solo) ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let rec=null,grabando=false,bloqueado=false,cancelado=false,finalTxt="",parcial="",t0=0,tick=null,x0=0,y0=0;
+let rec=null,grabando=false,libre=false,cancelado=false,segs=[],segActual="",t0=0,tick=null,x0=0,silencio=null,entregado=false,sesion=0;
+// Une lo reconocido evitando repeticiones (Chrome en Android a veces repite frases acumuladas)
+function unir(arr){const out=[];for(const t of arr.map(x=>x.trim()).filter(Boolean)){const u=out[out.length-1];if(u&&t.toLowerCase().startsWith(u.toLowerCase()))out[out.length-1]=t;else if(!(u&&u.toLowerCase().endsWith(t.toLowerCase())))out.push(t)}return out.join(", ")}
+const textoVoz=()=>unir([...segs,segActual]);
+function armarSilencio(ms){clearTimeout(silencio);if(libre)silencio=setTimeout(()=>terminar(false),ms)}
 function iniciarVoz(){
   if(!SR){toast("Tu navegador no reconoce voz. Abre Luka en Chrome.");return false}
-  finalTxt="";parcial="";cancelado=false;grabando=true;bloqueado=false;
-  rec=new SR();rec.lang="es-PE";rec.interimResults=true;rec.continuous=true;rec.maxAlternatives=1;
-  rec.onresult=e=>{parcial="";for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)finalTxt+=r[0].transcript+", ";else parcial+=r[0].transcript}
-    $("live").textContent=(finalTxt+parcial).replace(/,\s*$/,"")||"Te escucho…"};
-  rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){toast("Permite el micrófono para Luka en los ajustes del navegador.");terminar(true)}};
-  rec.onend=()=>{if(grabando){try{rec.start()}catch(e){}}else entregar()};
+  segs=[];segActual="";cancelado=false;grabando=true;libre=false;entregado=false;sesion++;
+  const nuevo=()=>{const r=new SR();r.lang="es-PE";r.interimResults=true;r.continuous=true;r.maxAlternatives=1;
+    r.onresult=e=>{if(r!==rec)return;const fin=[],tmp=[];for(let k=0;k<e.results.length;k++){(e.results[k].isFinal?fin:tmp).push(e.results[k][0].transcript)}
+      segActual=unir([...fin,...tmp]);const t=textoVoz();$("live").textContent=t||"Te escucho…";if(t)armarSilencio(1700)};
+    r.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){toast("Permite el micrófono para Luka en los ajustes del navegador.");terminar(true)}};
+    r.onend=()=>{if(r!==rec)return;if(segActual){segs.push(segActual);segActual=""}if(grabando){try{rec=nuevo();rec.start()}catch(err){terminar(false)}}else entregar()};
+    return r};
+  rec=nuevo();
   try{rec.start()}catch(e){toast("No pude abrir el micrófono.");grabando=false;return false}
   try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
-  t0=Date.now();$("tm").textContent="0:00";$("live").textContent="Te escucho… desliza ◀ para cancelar";
-  tick=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$("tm").textContent=Math.floor(s/60)+":"+pad(s%60)},500);
-  $("mic").classList.add("rec");$("recbar").classList.add("on");$("lock").classList.add("on");return true}
+  t0=Date.now();$("tm").textContent="0:00";$("live").textContent="Te escucho… suelta para enviar";
+  tick=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$("tm").textContent=Math.floor(s/60)+":"+pad(s%60);if(s>=60)terminar(false)},500);
+  $("mic").classList.add("rec");$("recbar").classList.add("on");return true}
 function terminar(cancel){
-  if(!grabando)return;cancelado=!!cancel;grabando=false;clearInterval(tick);
-  $("mic").classList.remove("rec");$("recbar").classList.remove("on");$("lock").classList.remove("on","hit");$("stopB").style.display="none";$("mic").style.display="";
+  if(!grabando)return;cancelado=!!cancel;grabando=false;libre=false;clearInterval(tick);clearTimeout(silencio);
+  $("mic").classList.remove("rec","libre");$("recbar").classList.remove("on");
   try{rec.stop()}catch(e){entregar()}
-  setTimeout(()=>{if(rec&&!entregado)entregar()},1800)}
-let entregado=false;
-function entregar(){if(entregado||!rec)return;entregado=true;const t=(finalTxt+parcial).replace(/,\s*$/,"").trim();rec=null;
+  const ses=sesion;setTimeout(()=>{if(ses===sesion&&!entregado)entregar()},1500)}
+function entregar(){if(entregado)return;entregado=true;const t=textoVoz().trim();rec=null;
   if(cancelado){toast("Audio cancelado");return}
-  if(!t){toast("No te escuché. Mantén presionado mientras hablas.");return}
+  if(!t){toast("No te escuché. Habla cerca del micrófono.");return}
   procesar(t,true)}
 
 const mic=$("mic");
 mic.addEventListener("pointerdown",e=>{
-  if(txt.value.trim()){e.preventDefault();enviarTexto();return}
-  e.preventDefault();entregado=false;
-  if(!iniciarVoz())return;x0=e.clientX;y0=e.clientY;try{mic.setPointerCapture(e.pointerId)}catch(err){}});
-mic.addEventListener("pointermove",e=>{if(!grabando||bloqueado)return;
-  const dx=e.clientX-x0,dy=e.clientY-y0;
-  $("lock").classList.toggle("hit",dy<-50);
-  if(dx<-90){terminar(true)}
-  else if(dy<-80){bloqueado=true;$("lock").classList.remove("on","hit");mic.classList.remove("rec");mic.style.display="none";$("stopB").style.display="block";$("live").textContent="Grabando sin manos… toca Enviar";try{navigator.vibrate&&navigator.vibrate(20)}catch(err){}}});
-const soltar=()=>{if(grabando&&!bloqueado){if(Date.now()-t0<600){terminar(true);toast("Mantén presionado para grabar")}else terminar(false)}};
+  e.preventDefault();
+  if(txt.value.trim()){enviarTexto();return}
+  if(grabando){terminar(false);return}            // segundo toque: enviar ya
+  if(!iniciarVoz())return;x0=e.clientX;try{mic.setPointerCapture(e.pointerId)}catch(err){}});
+mic.addEventListener("pointermove",e=>{if(grabando&&!libre&&e.clientX-x0<-90)terminar(true)});
+const soltar=()=>{if(!grabando||libre)return;
+  if(Date.now()-t0<500){ // fue un toque: modo manos libres, se envía solo cuando dejas de hablar
+    libre=true;$("mic").classList.add("libre");$("live").textContent=textoVoz()||"Te escucho… habla y se envía solo";armarSilencio(8000)}
+  else terminar(false)};
 mic.addEventListener("pointerup",soltar);mic.addEventListener("pointercancel",soltar);
 mic.addEventListener("contextmenu",e=>e.preventDefault());
-$("stopB").addEventListener("click",()=>terminar(false));
+$("cancelB").addEventListener("click",()=>terminar(true));
 
 /* ---------- resumen ---------- */
 const delMes=k=>S.gastos.filter(g=>g.fecha.slice(0,7)===k);
@@ -114,6 +119,7 @@ function resumen(){
   const pr=+S.pres[mesSel]||0;if(document.activeElement!==$("pres"))$("pres").value=pr||"";
   $("presBar").style.width=pr?Math.min(100,tot/pr*100)+"%":"0";
   $("presTxt").textContent=pr?(tot<=pr?`quedan ${fmt(pr-tot)}`:`te pasaste ${fmt(tot-pr)}`):"";
+  pastel(pc,tot);
   $("cats").innerHTML=pc.length?pc.map(([c,v])=>`<div class="cr"><span>${esc(c)}</span><span class="t"><i style="width:${(v/pc[0][1]*100).toFixed(1)}%;background:${COL[c]||"#ccc"}"></i></span><span class="v">${fmt(v)} <span class="small">${(v/tot*100).toFixed(0)}%</span></span></div>`).join(""):`<div class="empty">Aún no hay gastos en ${mesNom(mesSel)}.</div>`;
   dibujar()}
 const svg=$("dsvg");
@@ -121,7 +127,7 @@ function dibujar(){const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
   const y=+mesSel.slice(0,4),m=+mesSel.slice(5,7),n=new Date(y,m,0).getDate(),v=Array(n).fill(0);
   for(const g of delMes(mesSel))v[+g.fecha.slice(8)-1]+=g.monto;
   const mx=Math.max(...v,1),pl=4,pb=20,bw=(W-pl*2)/n,ink=getComputedStyle(document.body).color;let s="";
-  v.forEach((x,i)=>{const h=(H-pb-16)*x/mx,X=pl+i*bw;if(x)s+=`<rect x="${X+1}" y="${H-pb-h}" width="${Math.max(1,bw-2)}" height="${h}" rx="2" fill="#D91023"/>`;
+  v.forEach((x,i)=>{const h=(H-pb-16)*x/mx,X=pl+i*bw;if(x)s+=`<rect x="${X+1}" y="${H-pb-h}" width="${Math.max(1,bw-2)}" height="${h}" rx="2" fill="#4fbf86"/>`;
     if(i===0||(i+1)%(W<520?10:5)===0)s+=`<text x="${X+bw/2}" y="${H-5}" font-size="11" text-anchor="middle" fill="${ink}" opacity=".55">${i+1}</text>`});
   s+=`<line x1="${pl}" x2="${W-pl}" y1="${H-pb}" y2="${H-pb}" stroke="${ink}" opacity=".2"/>`;
   const im=v.indexOf(Math.max(...v));if(v[im])s+=`<text x="${Math.min(W-34,Math.max(34,pl+im*bw+bw/2))}" y="12" font-size="12" text-anchor="middle" fill="${ink}">${fmt(v[im])}</text>`;
@@ -129,6 +135,12 @@ function dibujar(){const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
 new ResizeObserver(dibujar).observe($("dfig"));
 $("mes").addEventListener("change",e=>{mesSel=e.target.value;render()});
 let pt;$("pres").addEventListener("input",e=>{clearTimeout(pt);pt=setTimeout(()=>{S.pres[mesSel]=parseFloat(e.target.value)||0;guardar();resumen()},600)});
+
+function pastel(pc,tot){const el=$("pie");if(!pc.length){el.innerHTML="";return}
+  const R=56,C=2*Math.PI*R;let off=0,arcs="";
+  for(const [c,v] of pc){const f=v/tot,len=f*C;arcs+=`<circle cx="75" cy="75" r="${R}" fill="none" stroke="${COL[c]||"#ccc"}" stroke-width="26" stroke-dasharray="${Math.max(0,len-1.5).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 75 75)"><title>${esc(c)}: ${(f*100).toFixed(1)}%</title></circle>`;off+=len}
+  el.innerHTML=`<svg viewBox="0 0 150 150" role="img" aria-label="Gasto por categoría en porcentaje">${arcs}<text x="75" y="70" text-anchor="middle" font-size="12" fill="currentColor" opacity=".65">Total</text><text x="75" y="90" text-anchor="middle" font-size="16" font-weight="800" fill="currentColor">${esc(fmt(tot).replace("S/ ",""))}</text></svg>
+  <div class="leg">${pc.map(([c,v])=>`<div><i style="background:${COL[c]||"#ccc"}"></i><span>${esc(c)}</span><b>${(v/tot*100).toFixed(0)}%</b></div>`).join("")}</div>`}
 
 /* ---------- movimientos ---------- */
 $("fc").innerHTML=`<option value="">Todas</option>`+CATS.map(([c])=>`<option>${c}</option>`).join("");
@@ -198,7 +210,7 @@ function guardarBoleta(){const m=parseFloat($("eM").value);if(!(m>0)){toast("Esc
 /* ---------- estado de cuenta y respaldo ---------- */
 function bajar(nombre,data,tipo){const u=URL.createObjectURL(new Blob([data],{type:tipo}));const a=document.createElement("a");a.href=u;a.download=nombre;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 function estado(){const a=delMes(mesSel).sort((x,y)=>x.fecha.localeCompare(y.fecha)),tot=a.reduce((s,g)=>s+g.monto,0),pc=porCat(a),pr=+S.pres[mesSel]||0;
-  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Estado de cuenta ${mesNom(mesSel)}</title><style>body{font:14px/1.5 Arial,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#111}h1{font-size:22px;margin:0}table{width:100%;border-collapse:collapse;margin:12px 0}td,th{padding:6px 8px;border-bottom:1px solid #ddd;text-align:left}.r{text-align:right;white-space:nowrap}.big{font-size:28px;font-weight:bold;background:#fde9eb;border-left:6px solid #D91023;padding:12px 16px;border-radius:10px;margin:14px 0}h1{color:#D91023}.np{margin:10px 0}@media print{.np{display:none}}</style></head><body>
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Estado de cuenta ${mesNom(mesSel)}</title><style>body{font:14px/1.5 Arial,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#111}h1{font-size:22px;margin:0}table{width:100%;border-collapse:collapse;margin:12px 0}td,th{padding:6px 8px;border-bottom:1px solid #ddd;text-align:left}.r{text-align:right;white-space:nowrap}.big{font-size:28px;font-weight:bold;background:#e6f7ee;border-left:6px solid #4fbf86;padding:12px 16px;border-radius:10px;margin:14px 0}h1{color:#1d5c3f}.np{margin:10px 0}@media print{.np{display:none}}</style></head><body>
 <div class="np"><button onclick="print()" style="font-size:16px;padding:10px 16px">Guardar como PDF / Imprimir</button></div>
 <h1>Estado de cuenta de egresos</h1><p>${mesNom(mesSel)} · generado el ${hoy()} con Luka</p><div class="big">Total gastado: ${fmt(tot)}</div>
 <p>Movimientos: ${a.length}${pr?` · Presupuesto: ${fmt(pr)} · ${tot<=pr?"Saldo a favor: "+fmt(pr-tot):"Exceso: "+fmt(tot-pr)}`:""}</p>
