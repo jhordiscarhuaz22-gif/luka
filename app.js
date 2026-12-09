@@ -105,37 +105,62 @@ document.addEventListener("contextmenu",e=>e.preventDefault(),{capture:true});
 document.addEventListener("selectstart",e=>{if(!(e.target.closest&&e.target.closest("input,textarea")))e.preventDefault()},{capture:true});
 $("cancelB").addEventListener("click",()=>terminar(true));
 
-/* ---------- resumen ---------- */
-const delMes=k=>S.gastos.filter(g=>g.fecha.slice(0,7)===k);
-const prevK=k=>{let y=+k.slice(0,4),m=+k.slice(5,7)-1;if(!m){m=12;y--}return y+"-"+pad(m)};
+/* ---------- resumen por periodo: semana, mes, año o todo ---------- */
 const porCat=a=>{const o={};for(const g of a)o[g.categoria]=(o[g.categoria]||0)+g.monto;return Object.entries(o).sort((x,y)=>y[1]-x[1])};
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const dia=s=>new Date(s+"T12:00:00");
+const MES3=["ene","feb","mar","abr","may","jun","jul","ago","set","oct","nov","dic"];
+let per={t:"mes",ref:hoy()};
+function rango(p){const r=dia(p.ref);
+  if(p.t==="semana"){const w=(r.getDay()+6)%7,a=new Date(r);a.setDate(r.getDate()-w);const b=new Date(a);b.setDate(a.getDate()+6);
+    const ini=iso(a),fin=iso(b),hoyS=hoy();const lab=ini<=hoyS&&hoyS<=fin?"Esta semana":`${a.getDate()} ${MES3[a.getMonth()]} – ${b.getDate()} ${MES3[b.getMonth()]} ${b.getFullYear()}`;
+    return{ini,fin,lab,nombre:lab==="Esta semana"?"esta semana":`la semana del ${a.getDate()} ${MES3[a.getMonth()]}`}}
+  if(p.t==="mes"){const k=p.ref.slice(0,7),y=+k.slice(0,4),m=+k.slice(5,7);return{ini:k+"-01",fin:k+"-"+pad(new Date(y,m,0).getDate()),lab:k===hoy().slice(0,7)?"Este mes · "+mesNom(k):mesNom(k),nombre:mesNom(k),k}}
+  if(p.t==="anio"){const y=p.ref.slice(0,4);return{ini:y+"-01-01",fin:y+"-12-31",lab:y===hoy().slice(0,4)?"Este año · "+y:y,nombre:"el año "+y}}
+  const fs=S.gastos.map(g=>g.fecha).sort();return{ini:fs[0]||hoy(),fin:hoy(),lab:"Todo el tiempo",nombre:"todo el tiempo"}}
+function mover(p,n){if(p.t==="todo")return p;const d=dia(p.ref);
+  if(p.t==="semana")d.setDate(d.getDate()+7*n);else if(p.t==="mes"){d.setDate(1);d.setMonth(d.getMonth()+n)}else d.setFullYear(d.getFullYear()+n);
+  return{t:p.t,ref:iso(d)}}
+const enRango=(r)=>S.gastos.filter(g=>g.fecha>=r.ini&&g.fecha<=r.fin);
+const delMes=k=>S.gastos.filter(g=>g.fecha.slice(0,7)===k);
 function resumen(){
-  const ms=[...new Set([...S.gastos.map(g=>g.fecha.slice(0,7)),hoy().slice(0,7),mesSel])].sort().reverse();
-  $("mes").innerHTML=ms.map(k=>`<option value="${k}"${k===mesSel?" selected":""}>${mesNom(k)}</option>`).join("");
-  const a=delMes(mesSel),tot=a.reduce((s,g)=>s+g.monto,0),ant=delMes(prevK(mesSel)).reduce((s,g)=>s+g.monto,0);
+  const r=rango(per),a=enRango(r),tot=a.reduce((s,g)=>s+g.monto,0);
+  if(per.t==="mes")mesSel=r.k;
+  document.querySelectorAll("#perT button").forEach(b=>b.classList.toggle("on",b.dataset.t===per.t));
+  $("perLab").textContent=r.lab;$("perPrev").disabled=per.t==="todo";$("perNext").disabled=per.t==="todo"||rango(mover(per,1)).ini>hoy();
   $("tot").textContent=fmt(tot);
-  $("cmp").textContent=ant?`${tot>=ant?"▲":"▼"} ${Math.abs((tot-ant)/ant*100).toFixed(0)}% frente a ${mesNom(prevK(mesSel))} (${fmt(ant)})`:"Sin datos del mes anterior";
-  const y=+mesSel.slice(0,4),m=+mesSel.slice(5,7),dias=new Date(y,m,0).getDate(),tr=mesSel===hoy().slice(0,7)?new Date().getDate():dias;
-  $("k1").textContent=fmt(tot/tr);$("k2").textContent=a.length;const pc=porCat(a);$("k3").textContent=pc[0]?pc[0][0]:"–";
-  const mx=a.reduce((r,g)=>!r||g.monto>r.monto?g:r,null);$("k4").textContent=mx?fmt(mx.monto):"–";
-  const pr=+S.pres[mesSel]||0;if(document.activeElement!==$("pres"))$("pres").value=pr||"";
-  $("presBar").style.width=pr?Math.min(100,tot/pr*100)+"%":"0";
-  $("presTxt").textContent=pr?(tot<=pr?`quedan ${fmt(pr-tot)}`:`te pasaste ${fmt(tot-pr)}`):"";
+  if(per.t==="todo")$("cmp").textContent=a.length?`Desde el ${dia(r.ini).toLocaleDateString("es-PE",{day:"numeric",month:"long",year:"numeric"})}`:"Aún no hay gastos";
+  else{const rp=rango(mover(per,-1)),ant=enRango(rp).reduce((s,g)=>s+g.monto,0);
+    $("cmp").textContent=ant?`${tot>=ant?"▲":"▼"} ${Math.abs((tot-ant)/ant*100).toFixed(0)}% frente al periodo anterior (${fmt(ant)})`:"Sin datos del periodo anterior"}
+  const finE=r.fin<hoy()?r.fin:hoy(),dias=Math.max(1,Math.round((dia(finE)-dia(r.ini))/864e5)+1);
+  $("k1").textContent=r.ini>hoy()?"–":fmt(tot/dias);$("k2").textContent=a.length;const pc=porCat(a);$("k3").textContent=pc[0]?pc[0][0]:"–";
+  const mx=a.reduce((q,g)=>!q||g.monto>q.monto?g:q,null);$("k4").textContent=mx?fmt(mx.monto):"–";
+  const esMes=per.t==="mes";$("presW").style.display=esMes?"":"none";$("presBW").style.display=esMes?"":"none";
+  if(esMes){const pr=+S.pres[mesSel]||0;if(document.activeElement!==$("pres"))$("pres").value=pr||"";
+    $("presBar").style.width=pr?Math.min(100,tot/pr*100)+"%":"0";$("presTxt").textContent=pr?(tot<=pr?`quedan ${fmt(pr-tot)}`:`te pasaste ${fmt(tot-pr)}`):""}
   pastel(pc,tot);
-  $("cats").innerHTML=pc.length?pc.map(([c,v])=>`<div class="cr"><span>${esc(c)}</span><span class="t"><i style="width:${(v/pc[0][1]*100).toFixed(1)}%;background:${COL[c]||"#ccc"}"></i></span><span class="v">${fmt(v)} <span class="small">${(v/tot*100).toFixed(0)}%</span></span></div>`).join(""):`<div class="empty">Aún no hay gastos en ${mesNom(mesSel)}.</div>`;
+  $("cats").innerHTML=pc.length?pc.map(([c,v])=>`<div class="cr"><span>${esc(c)}</span><span class="t"><i style="width:${(v/pc[0][1]*100).toFixed(1)}%;background:${COL[c]||"#ccc"}"></i></span><span class="v">${fmt(v)} <span class="small">${(v/tot*100).toFixed(0)}%</span></span></div>`).join(""):`<div class="empty">Aún no hay gastos en ${esc(r.nombre)}.</div>`;
+  $("figT").textContent=per.t==="anio"?"Gasto por mes":per.t==="todo"?"Gasto por mes":"Gasto por día";
   dibujar()}
 const svg=$("dsvg");
+function serie(){const r=rango(per),a=enRango(r);
+  if(per.t==="semana"){const v=Array(7).fill(0);for(const g of a)v[(dia(g.fecha).getDay()+6)%7]+=g.monto;return{v,l:["L","M","M","J","V","S","D"],cada:1}}
+  if(per.t==="mes"){const n=+r.fin.slice(8),v=Array(n).fill(0);for(const g of a)v[+g.fecha.slice(8)-1]+=g.monto;return{v,l:v.map((_,i)=>String(i+1)),cada:5,primero:true}}
+  if(per.t==="anio"){const v=Array(12).fill(0);for(const g of a)v[+g.fecha.slice(5,7)-1]+=g.monto;return{v,l:"EFMAMJJASOND".split(""),cada:1}}
+  const k0=r.ini.slice(0,7),k1=r.fin.slice(0,7),ks=[];let k=k0;while(k<=k1&&ks.length<120){ks.push(k);let y=+k.slice(0,4),m=+k.slice(5,7)+1;if(m>12){m=1;y++}k=y+"-"+pad(m)}
+  const v=ks.map(x=>a.filter(g=>g.fecha.slice(0,7)===x).reduce((s,g)=>s+g.monto,0));return{v,l:ks.map(x=>MES3[+x.slice(5,7)-1]),cada:Math.max(1,Math.ceil(ks.length/8))}}
 function dibujar(){const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
-  const y=+mesSel.slice(0,4),m=+mesSel.slice(5,7),n=new Date(y,m,0).getDate(),v=Array(n).fill(0);
-  for(const g of delMes(mesSel))v[+g.fecha.slice(8)-1]+=g.monto;
-  const mx=Math.max(...v,1),pl=4,pb=20,bw=(W-pl*2)/n,ink=getComputedStyle(document.body).color;let s="";
-  v.forEach((x,i)=>{const h=(H-pb-16)*x/mx,X=pl+i*bw;if(x)s+=`<rect x="${X+1}" y="${H-pb-h}" width="${Math.max(1,bw-2)}" height="${h}" rx="2" fill="#4fbf86"/>`;
-    if(i===0||(i+1)%(W<520?10:5)===0)s+=`<text x="${X+bw/2}" y="${H-5}" font-size="11" text-anchor="middle" fill="${ink}" opacity=".55">${i+1}</text>`});
+  const {v,l,cada,primero}=serie(),n=v.length,mx=Math.max(...v,1),pl=4,pb=20,bw=(W-pl*2)/n,ink=getComputedStyle(document.body).color;let s="";
+  const paso=cada===5&&W<520?10:cada;
+  v.forEach((x,i)=>{const h=(H-pb-16)*x/mx,X=pl+i*bw;if(x)s+=`<rect x="${X+Math.min(3,bw*.15)}" y="${H-pb-h}" width="${Math.max(1,bw-2*Math.min(3,bw*.15))}" height="${h}" rx="3" fill="#4fbf86"/>`;
+    if(paso===1||(primero&&i===0)||(i+1)%paso===0)s+=`<text x="${X+bw/2}" y="${H-5}" font-size="11" text-anchor="middle" fill="${ink}" opacity=".55">${esc(l[i])}</text>`});
   s+=`<line x1="${pl}" x2="${W-pl}" y1="${H-pb}" y2="${H-pb}" stroke="${ink}" opacity=".2"/>`;
   const im=v.indexOf(Math.max(...v));if(v[im])s+=`<text x="${Math.min(W-34,Math.max(34,pl+im*bw+bw/2))}" y="12" font-size="12" text-anchor="middle" fill="${ink}">${fmt(v[im])}</text>`;
   svg.innerHTML=s}
 new ResizeObserver(dibujar).observe($("dfig"));
-$("mes").addEventListener("change",e=>{mesSel=e.target.value;render()});
+$("perT").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;per={t:b.dataset.t,ref:hoy()};resumen()});
+$("perPrev").addEventListener("click",()=>{per=mover(per,-1);resumen()});
+$("perNext").addEventListener("click",()=>{per=mover(per,1);resumen()});
 let pt;$("pres").addEventListener("input",e=>{clearTimeout(pt);pt=setTimeout(()=>{S.pres[mesSel]=parseFloat(e.target.value)||0;guardar();resumen()},600)});
 
 function pastel(pc,tot){const el=$("pie");if(!pc.length){el.innerHTML="";return}
@@ -217,17 +242,18 @@ function guardarBoleta(){const m=parseFloat($("eM").value);if(!(m>0)){toast("Esc
 
 /* ---------- estado de cuenta y respaldo ---------- */
 function bajar(nombre,data,tipo){const u=URL.createObjectURL(new Blob([data],{type:tipo}));const a=document.createElement("a");a.href=u;a.download=nombre;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
-function estado(){const a=delMes(mesSel).sort((x,y)=>x.fecha.localeCompare(y.fecha)),tot=a.reduce((s,g)=>s+g.monto,0),pc=porCat(a),pr=+S.pres[mesSel]||0;
-  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Estado de cuenta ${mesNom(mesSel)}</title><style>body{font:14px/1.5 Arial,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#111}h1{font-size:22px;margin:0}table{width:100%;border-collapse:collapse;margin:12px 0}td,th{padding:6px 8px;border-bottom:1px solid #ddd;text-align:left}.r{text-align:right;white-space:nowrap}.big{font-size:28px;font-weight:bold;background:#e6f7ee;border-left:6px solid #4fbf86;padding:12px 16px;border-radius:10px;margin:14px 0}h1{color:#1d5c3f}.np{margin:10px 0}@media print{.np{display:none}}</style></head><body>
+function estado(){const r=rango(per),a=enRango(r).sort((x,y)=>x.fecha.localeCompare(y.fecha)),tot=a.reduce((s,g)=>s+g.monto,0),pc=porCat(a),pr=per.t==="mes"?(+S.pres[mesSel]||0):0;
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Estado de cuenta ${esc(r.lab)}</title><style>body{font:14px/1.5 Arial,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#111}h1{font-size:22px;margin:0}table{width:100%;border-collapse:collapse;margin:12px 0}td,th{padding:6px 8px;border-bottom:1px solid #ddd;text-align:left}.r{text-align:right;white-space:nowrap}.big{font-size:28px;font-weight:bold;background:#e6f7ee;border-left:6px solid #4fbf86;padding:12px 16px;border-radius:10px;margin:14px 0}h1{color:#1d5c3f}.np{margin:10px 0}@media print{.np{display:none}}</style></head><body>
 <div class="np"><button onclick="print()" style="font-size:16px;padding:10px 16px">Guardar como PDF / Imprimir</button></div>
-<h1>Estado de cuenta de egresos</h1><p>${mesNom(mesSel)} · generado el ${hoy()} con Luka</p><div class="big">Total gastado: ${fmt(tot)}</div>
+<h1>Estado de cuenta de egresos</h1><p>${esc(r.lab)} (${r.ini} al ${r.fin<hoy()?r.fin:hoy()}) · generado el ${hoy()} con Luka</p><div class="big">Total gastado: ${fmt(tot)}</div>
 <p>Movimientos: ${a.length}${pr?` · Presupuesto: ${fmt(pr)} · ${tot<=pr?"Saldo a favor: "+fmt(pr-tot):"Exceso: "+fmt(tot-pr)}`:""}</p>
 <h2>Por categoría</h2><table><tr><th>Categoría</th><th class="r">Monto</th><th class="r">%</th></tr>${pc.map(([c,v])=>`<tr><td>${esc(c)}</td><td class="r">${fmt(v)}</td><td class="r">${(v/tot*100).toFixed(1)}%</td></tr>`).join("")}</table>
 <h2>Detalle</h2><table><tr><th>Fecha</th><th>Categoría</th><th>Descripción</th><th class="r">Monto</th></tr>${a.map(g=>`<tr><td>${esc(g.fecha)}</td><td>${esc(g.categoria)}</td><td>${esc(g.descripcion)}</td><td class="r">${fmt(g.monto)}</td></tr>`).join("")}<tr><th colspan="3">Total</th><th class="r">${fmt(tot)}</th></tr></table></body></html>`}
-$("pdfB").addEventListener("click",()=>{if(!delMes(mesSel).length){toast("No hay gastos en este mes.");return}
-  const w=window.open("","_blank");if(w){w.document.write(estado());w.document.close()}else bajar(`Estado de cuenta ${mesSel}.html`,estado(),"text/html")});
-$("csvB").addEventListener("click",()=>{const a=delMes(mesSel);if(!a.length){toast("No hay gastos en este mes.");return}
-  bajar(`Gastos ${mesSel}.csv`,"﻿Fecha;Categoria;Descripcion;Monto\n"+a.sort((x,y)=>x.fecha.localeCompare(y.fecha)).map(g=>[g.fecha,g.categoria,'"'+g.descripcion.replace(/"/g,'""')+'"',g.monto.toFixed(2).replace(".",",")].join(";")).join("\n"),"text/csv")});
+const archivo=()=>{const r=rango(per);return per.t==="mes"?mesSel:per.t==="anio"?r.ini.slice(0,4):per.t==="semana"?"semana "+r.ini:"todo"};
+$("pdfB").addEventListener("click",()=>{if(!enRango(rango(per)).length){toast("No hay gastos en este periodo.");return}
+  const w=window.open("","_blank");if(w){w.document.write(estado());w.document.close()}else bajar(`Estado de cuenta ${archivo()}.html`,estado(),"text/html")});
+$("csvB").addEventListener("click",()=>{const a=enRango(rango(per));if(!a.length){toast("No hay gastos en este periodo.");return}
+  bajar(`Gastos ${archivo()}.csv`,"﻿Fecha;Categoria;Descripcion;Monto\n"+a.sort((x,y)=>x.fecha.localeCompare(y.fecha)).map(g=>[g.fecha,g.categoria,'"'+g.descripcion.replace(/"/g,'""')+'"',g.monto.toFixed(2).replace(".",",")].join(";")).join("\n"),"text/csv")});
 $("bakB").addEventListener("click",()=>bajar(`Luka respaldo ${hoy()}.json`,JSON.stringify(S),"application/json"));
 $("resB").addEventListener("click",()=>$("resF").click());
 $("resF").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
@@ -237,6 +263,18 @@ $("resF").addEventListener("change",async e=>{const f=e.target.files[0];e.target
 
 /* ---------- aviso ---------- */
 let tt;function toast(t,undo){$("toastT").textContent=t;$("toastU").style.display=undo?"":"none";$("toastU").onclick=()=>{undo();$("toast").classList.remove("on")};$("toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("on"),undo?5000:2800)}
+
+/* ---------- menú lateral ---------- */
+const drw=$("drw");
+function abrirMenu(){drw.classList.add("on");drw.setAttribute("aria-hidden","false");try{history.pushState({luka:"menu"},"")}catch(e){}}
+function cerrarMenu(){if(!drw.classList.contains("on"))return;drw.classList.remove("on");drw.setAttribute("aria-hidden","true")}
+$("menuB").addEventListener("click",abrirMenu);
+$("drwX").addEventListener("click",()=>{if(history.state&&history.state.luka==="menu")history.back();else cerrarMenu()});
+drw.addEventListener("click",e=>{if(e.target===drw){if(history.state&&history.state.luka==="menu")history.back();else cerrarMenu()}});
+window.addEventListener("popstate",cerrarMenu);
+drw.querySelectorAll(".di").forEach(b=>b.addEventListener("click",()=>{if(b.tagName==="BUTTON"&&b.id!=="delAll")setTimeout(cerrarMenu,10)}));
+// deslizar a la izquierda para cerrar
+let dx0=null;drw.addEventListener("touchstart",e=>{dx0=e.touches[0].clientX},{passive:true});drw.addEventListener("touchend",e=>{if(dx0!==null&&e.changedTouches[0].clientX-dx0<-60)cerrarMenu();dx0=null});
 
 /* ---------- apariencia ---------- */
 const FONDOS=[["blanco","Neutro","#fbfdfc","#0e1411"],["menta","Menta","#eaf8f0","#0f1c16"],["crema","Crema","#fdf8ee","#1a1712"],["lila","Lila","#f6f2fd","#16131e"],["celeste","Celeste","#eef6fd","#0f1620"],["rosa","Rosa","#fdf1f4","#1d1317"]];
@@ -293,7 +331,7 @@ aplicarApariencia();render();abajo();
 
 /* ---------- instalar ---------- */
 let dip=null;
-window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dip=e;$("inst").style.display="block"});
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dip=e;$("inst").style.display="flex"});
 $("inst").addEventListener("click",async()=>{if(!dip)return;dip.prompt();await dip.userChoice;dip=null;$("inst").style.display="none"});
 if("serviceWorker"in navigator){
   // Si hay una versión nueva de Luka, se activa y la página se recarga sola una vez
