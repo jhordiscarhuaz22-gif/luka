@@ -33,12 +33,12 @@ function burbujas(){
     const gs=m.ids.map(id=>S.gastos.find(g=>g.id===id)).filter(Boolean);
     if(!gs.length)return `<div class="b bot small">Gastos borrados.</div>`;
     const tot=gs.reduce((s,g)=>s+g.monto,0);
-    return `<div class="b bot"><div class="small" style="margin-bottom:4px">Registrado${gs.length>1?"s":""} ✓</div>${gs.map(g=>`<div class="it"><span><span class="chip" style="background:${COL[g.categoria]||"#ccc"}">${esc(g.categoria)}</span>${esc(g.descripcion)}</span><b>${fmt(g.monto)}</b></div>`).join("")}${gs.length>1?`<div class="it"><span>Total</span><b>${fmt(tot)}</b></div>`:""}<button class="lnk" data-ed="${esc(gs[0].id)}">Corregir</button></div>`}).join("")}
+    return `<div class="b bot"><div class="small" style="margin-bottom:4px">Registrado${gs.length>1?"s":""} ✓</div>${gs.map(g=>`<div class="it"><span><span class="chip" style="background:${COL[g.categoria]||"#ccc"}">${esc(g.categoria)}</span>${esc(g.descripcion)}${g.ajuste?`<br><span class="small">Escuché “${esc(g.ajuste)}”, lo tomé como ${esc(g.monto.toFixed(2))}</span>`:""}</span><b>${fmt(g.monto)}</b></div>`).join("")}${gs.length>1?`<div class="it"><span>Total</span><b>${fmt(tot)}</b></div>`:""}<button class="lnk" data-ed="${esc(gs[0].id)}">Corregir</button></div>`}).join("")}
 $("feed").addEventListener("click",e=>{const id=e.target.dataset.ed;if(id){const m=S.chat.find(c=>c.ids&&c.ids.includes(id));if(m&&m.ids.length>1){ver("mov");toast("Toca el gasto que quieres corregir.")}else editar(id)}});
 
 function procesar(texto,voz){
   texto=texto.trim();if(!texto)return;
-  const r=P.interpretar(texto,hoy());
+  const r=P.interpretar(texto,hoy(),{voz:!!voz});
   S.chat.push({de:"yo",t:texto,voz:!!voz});
   if(!r.length){S.chat.push({de:"bot",t:"No escuché ningún monto 🤔. Prueba: “pasaje 2, almuerzo 9 soles”."})}
   else{const ids=[];for(const g of r){const o={id:nid(),creado:Date.now(),...g};S.gastos.push(o);ids.push(o.id)}

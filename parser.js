@@ -50,6 +50,8 @@
     let s = " " + String(t || "").toLowerCase().replace(/ /g, " ") + " ";
     s = s.replace(/s\/\.?\s*/g, " ").replace(/\$/g, " ");
     s = s.replace(/(\d)\s*,\s*(\d{1,2})(?!\d)/g, "$1.$2");      // 1,50 -> 1.50
+    s = s.replace(/(\d{1,3})\s*:\s*(\d{2})(?!\d)/g, "$1.$2");   // el dictado escribe "5:50" -> 5.50
+    s = s.replace(/(\d+)\s*(?:soles|sol|lucas|luca)\s+(\d{2})(?!\d)(?!\s*(?:soles|sol))/g, "$1.$2"); // "5 soles 50" -> 5.50
     s = palabrasANumeros(s);
     s = s.replace(/\bun sol\b/g, "1 sol").replace(/\buna? (?=(sol|soles)\b)/g, "1 ");
     s = s.replace(/(\d+)\s*(soles|sol|lucas|luca)?\s+con\s+(\d{1,2})\s*(c[eé]ntimos?)?/g, (m, a, _s, b) => a + "." + (b.length === 1 ? b + "0" : b));
@@ -76,7 +78,16 @@
     return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
   }
 
-  function interpretar(texto, hoy) {
+  // Topes razonables por gasto: si el dictado junta "cinco cincuenta" como "550", se corrige a 5.50
+  const TOPE = { "Comida": 150, "Bebidas": 60, "Transporte": 80, "Estudio": 120, "Salud": 200, "Servicios": 250, "Gustos y ocio": 250, "Otros": 150 };
+  function corregirVoz(g, token, despuesTxt) {
+    if (!/^\d{3,4}$/.test(token) || /^\s*(soles|sol|lucas|luca)\b/.test(despuesTxt)) return g;
+    const v = +token, partido = Math.floor(v / 100) + (v % 100) / 100, tope = TOPE[g.categoria] || 150;
+    if (v > tope && partido <= tope && partido >= 0.1) return { ...g, monto: Math.round(partido * 100) / 100, ajuste: v };
+    return g;
+  }
+  function interpretar(texto, hoy, opts) {
+    const voz = !!(opts && opts.voz);
     const s = normalizar(texto);
     const fecha = fechaRel(s, hoy);
     const sinFecha = s.replace(/\b(anteayer|ayer|hoy)\b/g, " ");
@@ -99,7 +110,9 @@
       else if (cd) { desc = ld; cat = cd; usadoDespues = true; }
       else if (la) { desc = la; cat = "Otros"; }
       else { desc = ld; cat = "Otros"; usadoDespues = !!ld; }
-      res.push({ monto: Math.round(n.v * 100) / 100, categoria: cat, descripcion: capital(desc) || cat, fecha });
+      let g = { monto: Math.round(n.v * 100) / 100, categoria: cat, descripcion: capital(desc) || cat, fecha };
+      if (voz) g = corregirVoz(g, sinFecha.slice(n.i, n.f), sinFecha.slice(n.f));
+      res.push(g);
     });
     return res;
   }
