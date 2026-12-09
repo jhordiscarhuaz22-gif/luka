@@ -53,8 +53,7 @@
 <p>A esas fugas se les llama <b>gastos hormiga</b>: montos pequeños y frecuentes que, sumados, pesan. Una gaseosa de S/ 3 y un snack de S/ 2 cada día parecen nada, pero son <b>S/ 150 al mes</b> y <b>S/ 1,800 al año</b>.</p>
 <div class="box idea"><h3>Tu dato en Luka</h3>${h.n ? `Este mes registraste <b>${h.n}</b> gastos de S/ 10 o menos, que suman <b>${C.fmt(h.t)}</b>.` : "Cuando registres tus gastos aquí verás cuánto suman tus gastos pequeños del mes."}</div>
 <h3>Cómo anotar sin que sea un fastidio</h3>
-<ul><li>Hazlo en el momento: un audio de 3 segundos al pagar.</li><li>Agrupa: al final del día dicta todo de una sola vez.</li><li>No juzgues todavía: el primer mes es para observar, no para recortar.</li></ul>
-<div class="box hoy"><h3>Para hacer hoy</h3>Registra absolutamente todo durante 7 días seguidos, incluidos pasajes y golosinas.</div>`;
+<ul><li>Hazlo en el momento: un audio de 3 segundos al pagar.</li><li>Agrupa: al final del día dicta todo de una sola vez.</li><li>No juzgues todavía: el primer mes es para observar, no para recortar.</li></ul>`;
       },
       q: { p: "Si gastas S/ 4 diarios en algo pequeño, ¿cuánto suma en un año?", o: ["S/ 480", "S/ 1,460", "S/ 120"], c: 1, e: "S/ 4 × 365 días = S/ 1,460. Por eso los gastos pequeños importan." }
     },
@@ -65,8 +64,7 @@
 <ul><li><b>50 % para necesidades:</b> comida básica, pasajes, estudios, salud, servicios, alquiler.</li><li><b>30 % para gustos:</b> salidas, ropa que no es urgente, delivery, suscripciones.</li><li><b>20 % para ahorro y deudas:</b> tu fondo de emergencia, metas y adelantos de deuda.</li></ul>
 <p>No es una ley. Si eres estudiante y tus ingresos son bajos, quizá tu realidad sea 60/30/10, y está bien: lo importante es que <b>el ahorro tenga un porcentaje fijo</b>, aunque sea pequeño, y que lo separes apenas recibes tu dinero.</p>
 <div class="box idea"><h3>Págate primero</h3>Si esperas a ver “qué sobra” a fin de mes, casi nunca sobra. Separa el ahorro el mismo día que cobras.</div>
-<p>En Luka, el <b>presupuesto</b> del Resumen te avisa cuánto te queda, y la calculadora 50/30/20 compara la regla con lo que realmente gastaste.</p>
-<div class="box hoy"><h3>Para hacer hoy</h3>Escribe tu ingreso mensual en la calculadora 50/30/20 y pon un presupuesto en el Resumen.<br><button class="pri" data-calc="c503020" style="margin-top:10px">Abrir calculadora</button></div>`,
+<p>En Luka, el <b>presupuesto</b> del Resumen te avisa cuánto te queda, y la calculadora 50/30/20 compara la regla con lo que realmente gastaste.</p>`,
       q: { p: "Con un ingreso de S/ 1,200, ¿cuánto separarías para ahorro según 50/30/20?", o: ["S/ 240", "S/ 360", "S/ 600"], c: 0, e: "El 20 % de S/ 1,200 es S/ 240." }
     },
     {
@@ -83,8 +81,7 @@
 <li><b>Asigna un tope a cada categoría.</b> Por ejemplo: comida S/ 400, transporte S/ 120, gustos S/ 150. La suma de gastos + ahorro debe ser igual a tu ingreso.</li>
 <li><b>Revisa y ajusta a fin de mes.</b> Compara lo planeado con lo real (el Resumen de Luka lo hace por ti) y corrige el plan del mes siguiente.</li>
 </ol>
-<div class="box idea"><h3>Ejemplo: estudiante con S/ 1,200</h3>Fijos: plan del celular S/ 40 + pasajes S/ 150 = S/ 190 · Comida S/ 450 · Estudio S/ 120 · Gustos S/ 200 · <b>Ahorro S/ 240</b>. Total: S/ 1,200.</div>
-<div class="box hoy"><h3>Para hacer hoy</h3>Pon tu presupuesto del mes en el Resumen y tu ingreso en la calculadora 50/30/20.<br><button class="pri" data-goto2="res" style="margin-top:10px">Poner mi presupuesto</button></div>`;
+<div class="box idea"><h3>Ejemplo: estudiante con S/ 1,200</h3>Fijos: plan del celular S/ 40 + pasajes S/ 150 = S/ 190 · Comida S/ 450 · Estudio S/ 120 · Gustos S/ 200 · <b>Ahorro S/ 240</b>. Total: S/ 1,200.</div>`;
       },
       q: { p: "¿Qué debes hacer primero al armar tu presupuesto?", o: ["Comprar lo que necesitas", "Calcular tu ingreso neto del mes", "Pedir un préstamo"], c: 1, e: "Sin saber cuánto entra, no puedes decidir cuánto puede salir." },
       mas: "presupuesto"
@@ -96,8 +93,7 @@
 <h3>¿Cuánto debería tener?</h3>
 <p>La referencia habitual es entre <b>3 y 6 meses de tus gastos esenciales</b>. Si recién empiezas, ponte una primera meta pequeña: <b>un mes</b>. Luego sube poco a poco.</p>
 <h3>¿Dónde guardarlo?</h3>
-<ul><li>En una cuenta de ahorros <b>separada</b> de la que usas a diario, para no gastarla sin querer.</li><li>Que puedas retirar rápido. No en acciones ni en depósitos que te penalicen si sacas antes.</li><li>En una entidad supervisada por la SBS que sea miembro del <b>Fondo de Seguro de Depósitos (FSD)</b>, que protege tus depósitos hasta <b>${FSD.monto}</b> por persona y por entidad (${FSD.periodo}; el monto se actualiza cada trimestre).</li></ul>
-<div class="box hoy"><h3>Para hacer hoy</h3>Suma tus gastos esenciales de un mes (en el Resumen de Luka los ves) y multiplícalo por 3: esa es tu primera meta.</div>`,
+<ul><li>En una cuenta de ahorros <b>separada</b> de la que usas a diario, para no gastarla sin querer.</li><li>Que puedas retirar rápido. No en acciones ni en depósitos que te penalicen si sacas antes.</li><li>En una entidad supervisada por la SBS que sea miembro del <b>Fondo de Seguro de Depósitos (FSD)</b>, que protege tus depósitos hasta <b>${FSD.monto}</b> por persona y por entidad (${FSD.periodo}; el monto se actualiza cada trimestre).</li></ul>`,
       q: { p: "¿Dónde conviene guardar el fondo de emergencia?", o: ["En acciones, porque rinden más", "En una cuenta de ahorros separada y de fácil acceso", "En efectivo dentro de la billetera"], c: 1, e: "Debe estar disponible rápido y protegido; por eso una cuenta de ahorros separada en una entidad supervisada es lo usual." },
       src: [["Fondo de Seguro de Depósitos: cobertura dic. 2026 (El Peruano)", "https://elperuano.pe/noticia/310329-proteccion-para-los-ahorros-sbs-actualiza-a-s-125100-la-cobertura-del-seguro-de-depositos"], ["Superintendencia de Banca, Seguros y AFP", "https://www.sbs.gob.pe"]]
     },
@@ -107,8 +103,7 @@
       html: () => `<p>“Quiero ahorrar” no es una meta. “Quiero S/ 2,400 para una laptop en diciembre” sí lo es. Una buena meta es <b>específica, medible, realista y con fecha</b>.</p>
 <p>Con esos datos el plan sale solo: S/ 2,400 en 12 meses son <b>S/ 200 al mes</b>, o unos <b>S/ 6.60 al día</b>. Dividir la meta en montos pequeños la vuelve alcanzable.</p>
 <h3>Trucos que funcionan</h3>
-<ul><li><b>Automatiza:</b> programa una transferencia a tu cuenta de ahorro el día que cobras.</li><li><b>Ponle nombre:</b> muchas apps bancarias permiten “alcancías” con nombre. Ver “Laptop” motiva más que ver “Ahorros”.</li><li><b>Usa ingresos extra:</b> gratificaciones, propinas o un cachuelo pueden ir directo a la meta.</li><li><b>Mide tu avance</b> cada mes y celebra cuando llegues a la mitad.</li></ul>
-<div class="box hoy"><h3>Para hacer hoy</h3>Escribe tu meta con monto y fecha, divídela entre los meses que faltan y programa ese ahorro el día que cobras.</div>`,
+<ul><li><b>Automatiza:</b> programa una transferencia a tu cuenta de ahorro el día que cobras.</li><li><b>Ponle nombre:</b> muchas apps bancarias permiten “alcancías” con nombre. Ver “Laptop” motiva más que ver “Ahorros”.</li><li><b>Usa ingresos extra:</b> gratificaciones, propinas o un cachuelo pueden ir directo a la meta.</li><li><b>Mide tu avance</b> cada mes y celebra cuando llegues a la mitad.</li></ul>`,
       q: { p: "¿Cuál de estas es una meta bien planteada?", o: ["Ahorrar más este año", "Juntar S/ 900 para mi viaje en junio, guardando S/ 150 al mes", "No gastar en nada"], c: 1, e: "Tiene monto, fecha y un plan mensual." }
     },
     {
@@ -122,8 +117,7 @@
 <p>Pagar el mínimo evita que caigas en mora, pero la deuda baja muy lento porque casi todo se va en intereses. Mira este ejemplo con una deuda de <b>S/ 1,000</b> y una TEA de <b>60 %</b>, sin nuevas compras:</p>
 <div class="r3"><div><span class="small">Pagando S/ 50 al mes</span><b>${a.nunca ? "Nunca" : mesesTxt(a.meses)}</b><span class="small">${a.nunca ? "" : "Intereses: " + C.fmt(a.intereses)}</span></div><div><span class="small">Pagando S/ 150 al mes</span><b>${mesesTxt(b.meses)}</b><span class="small">Intereses: ${C.fmt(b.intereses)}</span></div><div><span class="small">Diferencia</span><b>${C.fmt(a.intereses - b.intereses)}</b><span class="small">que te ahorras</span></div></div>
 <h3>Reglas sencillas</h3>
-<ul><li>Si usas tarjeta, intenta pagar el <b>total del mes</b> para no pagar intereses.</li><li>No retires efectivo con la tarjeta de crédito: suele ser de lo más caro.</li><li>Si tienes varias deudas, paga primero la de <b>TCEA más alta</b>, sin dejar de pagar el mínimo de las demás.</li><li>Las cuotas “sin intereses” solo lo son si pagas a tiempo cada mes.</li></ul>
-<div class="box hoy"><h3>Para hacer hoy</h3>Revisa tu último estado de cuenta, busca la TCEA y anota cuánto pagas al mes: si casi todo se va en intereses, sube tu pago aunque sea un poco.</div>`;
+<ul><li>Si usas tarjeta, intenta pagar el <b>total del mes</b> para no pagar intereses.</li><li>No retires efectivo con la tarjeta de crédito: suele ser de lo más caro.</li><li>Si tienes varias deudas, paga primero la de <b>TCEA más alta</b>, sin dejar de pagar el mínimo de las demás.</li><li>Las cuotas “sin intereses” solo lo son si pagas a tiempo cada mes.</li></ul>`;
       },
       q: { p: "Para comparar créditos de distintos bancos, ¿qué tasa debes mirar?", o: ["La TEA", "La TCEA", "La tasa de la publicidad"], c: 1, e: "La TCEA incluye intereses, comisiones y gastos, así que refleja el costo total." },
       src: [["Superintendencia de Banca, Seguros y AFP", "https://www.sbs.gob.pe"]]
@@ -141,8 +135,7 @@
 <p>Si guardas <b>S/ 100 al mes durante 10 años</b>:</p>
 <div class="r3"><div><span class="small">Sin rendimiento</span><b>${C.fmt(a.vf)}</b></div><div><span class="small">Rindiendo 6 % al año</span><b>${C.fmt(b.vf)}</b></div><div><span class="small">Ganancia por intereses</span><b>${C.fmt(b.vf - b.aportado)}</b></div></div>
 <p class="small">Ejemplo ilustrativo con una tasa constante; los rendimientos reales varían y no están garantizados.</p>
-<div class="box idea"><h3>Señal de alerta</h3>Nadie puede garantizarte rendimientos altos sin riesgo. Si te prometen ganar 5 % al mes “seguro”, desconfía y revisa la lección de estafas.</div>
-<div class="box hoy"><h3>Para hacer hoy</h3>Compara la TREA de tu cuenta actual con la de otras entidades supervisadas por la SBS.</div>`;
+<div class="box idea"><h3>Señal de alerta</h3>Nadie puede garantizarte rendimientos altos sin riesgo. Si te prometen ganar 5 % al mes “seguro”, desconfía y revisa la lección de estafas.</div>`;
       },
       q: { p: "¿Qué indicador usas para comparar cuentas de ahorro?", o: ["TCEA", "TREA", "El logo del banco"], c: 1, e: "La TREA muestra el rendimiento efectivo anual ya considerando comisiones." },
       src: [["Banco Central de Reserva del Perú", "https://www.bcrp.gob.pe"], ["Superintendencia del Mercado de Valores", "https://www.smv.gob.pe"], ["Superintendencia de Banca, Seguros y AFP", "https://www.sbs.gob.pe"]]
@@ -153,8 +146,7 @@
       html: () => `<p>Las estafas cambian de forma, pero casi siempre buscan lo mismo: que entregues tus claves o que transfieras dinero con prisa.</p>
 <h3>Reglas de oro</h3>
 <ul><li><b>Nunca compartas</b> tus claves, el código que te llega por SMS ni la clave dinámica, aunque te digan que llaman del banco o de Yape. El banco no te los pide.</li><li><b>No entres a links</b> que llegan por SMS, WhatsApp o correo para “desbloquear tu cuenta”. Entra siempre desde la app oficial.</li><li><b>Desconfía de la prisa:</b> “tienes 10 minutos” o “se perderá tu premio” es una técnica de presión.</li><li><b>Verifica antes de pagar</b> a vendedores de redes sociales: busca referencias y no adelantes todo el monto.</li><li>Si te ofrecen <b>rendimientos altos garantizados</b> o ganar por traer a más personas, puede ser una pirámide. Verifica que la empresa esté autorizada por la SBS o la SMV.</li></ul>
-<div class="box idea"><h3>Si ya caíste</h3>Llama de inmediato a tu banco para bloquear tarjetas y cuentas, cambia tus claves y denuncia el hecho en la comisaría o ante la Policía Nacional.</div>
-<div class="box hoy"><h3>Para hacer hoy</h3>Activa las notificaciones de cada movimiento en la app de tu banco y revisa que tu Yape tenga un límite diario razonable.</div>`,
+<div class="box idea"><h3>Si ya caíste</h3>Llama de inmediato a tu banco para bloquear tarjetas y cuentas, cambia tus claves y denuncia el hecho en la comisaría o ante la Policía Nacional.</div>`,
       q: { p: "Te llaman “del banco” y te piden el código que te llegó por SMS. ¿Qué haces?", o: ["Se lo doy si sabe mi nombre", "Cuelgo y llamo yo al número oficial del banco", "Le doy solo la mitad del código"], c: 1, e: "El banco nunca te pide ese código. Corta y comunícate por los canales oficiales." },
       src: [["Superintendencia de Banca, Seguros y AFP", "https://www.sbs.gob.pe"], ["Superintendencia del Mercado de Valores", "https://www.smv.gob.pe"]]
     },
@@ -162,8 +154,7 @@
       id: "rutina", min: 3, tit: "Tu plan del mes en 15 minutos",
       sub: "Una rutina mensual para no perder el control",
       html: () => `<p>Planificar no es hacer un Excel perfecto: es sentarte <b>15 minutos una vez al mes</b>. Esta rutina funciona con Luka:</p>
-<ol><li><b>Revisa el Resumen</b> del mes que terminó: total, categoría más alta y gasto por día.</li><li><b>Compara con tu presupuesto:</b> ¿te pasaste? ¿en qué?</li><li><b>Elige un solo ajuste</b> para el próximo mes. Por ejemplo, “delivery solo los sábados”. Un cambio pequeño que cumples vale más que diez que abandonas.</li><li><b>Separa tu ahorro</b> apenas cobres y súmalo a tu meta.</li><li><b>Fija el presupuesto</b> del nuevo mes y descarga tu estado de cuenta en PDF para tu archivo.</li></ol>
-<div class="box hoy"><h3>Para hacer hoy</h3>Pon un recordatorio en tu calendario para el primer día de cada mes: “15 minutos con Luka”. Toca el botón, abre el archivo con tu app de Calendario y guárdalo.<div class="acts"><button class="pri" data-recordar="1">📅 Agregar recordatorio mensual</button><button data-goto2="res">Ir al resumen</button></div></div>`,
+<ol><li><b>Revisa el Resumen</b> del mes que terminó: total, categoría más alta y gasto por día.</li><li><b>Compara con tu presupuesto:</b> ¿te pasaste? ¿en qué?</li><li><b>Elige un solo ajuste</b> para el próximo mes. Por ejemplo, “delivery solo los sábados”. Un cambio pequeño que cumples vale más que diez que abandonas.</li><li><b>Separa tu ahorro</b> apenas cobres y súmalo a tu meta.</li><li><b>Fija el presupuesto</b> del nuevo mes y descarga tu estado de cuenta en PDF para tu archivo.</li></ol>`,
       q: { p: "¿Cuántos ajustes conviene elegir cada mes?", o: ["Uno, que realmente cumplas", "Diez, para avanzar rápido", "Ninguno"], c: 0, e: "Un cambio pequeño y sostenido funciona mejor que muchos que se abandonan." }
     }
   ];
