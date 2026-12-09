@@ -144,7 +144,7 @@ function resumen(){
 const svg=$("dsvg");
 function serie(){const r=rango(per),a=enRango(r);
   if(per.t==="semana"){const v=Array(7).fill(0);for(const g of a)v[(dia(g.fecha).getDay()+6)%7]+=g.monto;return{v,l:["L","M","M","J","V","S","D"],cada:1}}
-  if(per.t==="mes"){const n=+r.fin.slice(8),v=Array(n).fill(0);for(const g of a)v[+g.fecha.slice(8)-1]+=g.monto;return{v,l:v.map((_,i)=>String(i+1)),cada:5,primero:true}}
+  if(per.t==="mes"){const n=+r.fin.slice(8),m3=MES3[+r.ini.slice(5,7)-1],v=Array(n).fill(0);for(const g of a)v[+g.fecha.slice(8)-1]+=g.monto;return{v,l:v.map((_,i)=>(i+1)+" "+m3),cada:5,primero:true}}
   if(per.t==="anio"){const v=Array(12).fill(0);for(const g of a)v[+g.fecha.slice(5,7)-1]+=g.monto;return{v,l:"EFMAMJJASOND".split(""),cada:1}}
   const k0=r.ini.slice(0,7),k1=r.fin.slice(0,7),ks=[];let k=k0;while(k<=k1&&ks.length<120){ks.push(k);let y=+k.slice(0,4),m=+k.slice(5,7)+1;if(m>12){m=1;y++}k=y+"-"+pad(m)}
   const v=ks.map(x=>a.filter(g=>g.fecha.slice(0,7)===x).reduce((s,g)=>s+g.monto,0));return{v,l:ks.map(x=>MES3[+x.slice(5,7)-1]),cada:Math.max(1,Math.ceil(ks.length/8))}}

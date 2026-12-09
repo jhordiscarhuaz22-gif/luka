@@ -152,7 +152,7 @@ nav svg{width:22px;height:22px}
 .pie svg{width:150px;height:150px}
 .leg{display:grid;gap:6px;font-size:14px}.leg div{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:center}.leg i{width:12px;height:12px;border-radius:4px}.leg b{white-space:nowrap;font-variant-numeric:tabular-nums}
 @media(max-width:360px){.pie{grid-template-columns:1fr;justify-items:center}}
-.fig{position:relative;height:170px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig{position:relative;height:190px;background:var(--bg);border:1px solid var(--line);border-radius:18px}.fig svg{inset:10px 8px 4px!important;width:calc(100% - 16px)!important;height:calc(100% - 14px)!important}.fig svg{position:absolute;inset:0;width:100%;height:100%}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .empty{color:var(--mut);padding:14px 0}
 
@@ -253,7 +253,7 @@ nav svg{width:22px;height:22px}
       </div>
     </div>
     <h2>En qué se va</h2><div class="pie" id="pie"></div><div id="cats"></div>
-    <h2 id="figT">Gasto por día</h2><div class="fig" id="dfig"><svg id="dsvg" role="img" aria-label="Gasto por día"></svg></div>
+    <h2 id="figT">Gasto por día</h2><p class="small" style="margin:-6px 0 8px">Cada barra es un día del mes. Abajo ves la fecha.</p><div class="fig" id="dfig"><svg id="dsvg" role="img" aria-label="Gasto por día"></svg></div>
     <h2>Estado de cuenta</h2>
     <p class="small" style="margin:0" id="estTxt">Totales por categoría y el detalle de cada gasto del mes que estás viendo.</p>
     <div class="acts"><button class="pri" id="pdfB">Ver / guardar PDF</button><button id="csvB">Excel (CSV)</button></div>
