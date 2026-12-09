@@ -253,5 +253,10 @@ render();abajo();
 let dip=null;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dip=e;$("inst").style.display="block"});
 $("inst").addEventListener("click",async()=>{if(!dip)return;dip.prompt();await dip.userChoice;dip=null;$("inst").style.display="none"});
-if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+if("serviceWorker"in navigator){
+  // Si hay una versión nueva de Luka, se activa y la página se recarga sola una vez
+  const habia=!!navigator.serviceWorker.controller;let recargado=false;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(habia&&!recargado){recargado=true;location.reload()}});
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update().catch(()=>{});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update().catch(()=>{})})}).catch(()=>{}));
+}
 }

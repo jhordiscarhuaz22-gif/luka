@@ -123,7 +123,7 @@
 <div class="r3"><div><span class="small">Pagando S/ 50 al mes</span><b>${a.nunca ? "Nunca" : mesesTxt(a.meses)}</b><span class="small">${a.nunca ? "" : "Intereses: " + C.fmt(a.intereses)}</span></div><div><span class="small">Pagando S/ 150 al mes</span><b>${mesesTxt(b.meses)}</b><span class="small">Intereses: ${C.fmt(b.intereses)}</span></div><div><span class="small">Diferencia</span><b>${C.fmt(a.intereses - b.intereses)}</b><span class="small">que te ahorras</span></div></div>
 <h3>Reglas sencillas</h3>
 <ul><li>Si usas tarjeta, intenta pagar el <b>total del mes</b> para no pagar intereses.</li><li>No retires efectivo con la tarjeta de crédito: suele ser de lo más caro.</li><li>Si tienes varias deudas, paga primero la de <b>TCEA más alta</b>, sin dejar de pagar el mínimo de las demás.</li><li>Las cuotas “sin intereses” solo lo son si pagas a tiempo cada mes.</li></ul>
-<div class="box hoy"><h3>Para hacer hoy</h3>Revisa tu último estado de cuenta, busca la TCEA y calcula cuánto te tomaría pagar tu deuda.<br><button class="pri" data-calc="cdeuda" style="margin-top:10px">Calcular mi deuda</button></div>`;
+<div class="box hoy"><h3>Para hacer hoy</h3>Revisa tu último estado de cuenta, busca la TCEA y anota cuánto pagas al mes: si casi todo se va en intereses, sube tu pago aunque sea un poco.</div>`;
       },
       q: { p: "Para comparar créditos de distintos bancos, ¿qué tasa debes mirar?", o: ["La TEA", "La TCEA", "La tasa de la publicidad"], c: 1, e: "La TCEA incluye intereses, comisiones y gastos, así que refleja el costo total." },
       src: [["Superintendencia de Banca, Seguros y AFP", "https://www.sbs.gob.pe"]]
@@ -142,7 +142,7 @@
 <div class="r3"><div><span class="small">Sin rendimiento</span><b>${C.fmt(a.vf)}</b></div><div><span class="small">Rindiendo 6 % al año</span><b>${C.fmt(b.vf)}</b></div><div><span class="small">Ganancia por intereses</span><b>${C.fmt(b.vf - b.aportado)}</b></div></div>
 <p class="small">Ejemplo ilustrativo con una tasa constante; los rendimientos reales varían y no están garantizados.</p>
 <div class="box idea"><h3>Señal de alerta</h3>Nadie puede garantizarte rendimientos altos sin riesgo. Si te prometen ganar 5 % al mes “seguro”, desconfía y revisa la lección de estafas.</div>
-<div class="box hoy"><h3>Para hacer hoy</h3>Compara la TREA de tu cuenta actual con la de otras entidades supervisadas por la SBS.<br><button class="pri" data-calc="cinteres" style="margin-top:10px">Simular interés compuesto</button></div>`;
+<div class="box hoy"><h3>Para hacer hoy</h3>Compara la TREA de tu cuenta actual con la de otras entidades supervisadas por la SBS.</div>`;
       },
       q: { p: "¿Qué indicador usas para comparar cuentas de ahorro?", o: ["TCEA", "TREA", "El logo del banco"], c: 1, e: "La TREA muestra el rendimiento efectivo anual ya considerando comisiones." },
       src: [["Banco Central de Reserva del Perú", "https://www.bcrp.gob.pe"], ["Superintendencia del Mercado de Valores", "https://www.smv.gob.pe"], ["Superintendencia de Banca, Seguros y AFP", "https://www.sbs.gob.pe"]]
@@ -252,25 +252,6 @@ ${row("Necesidades", ing * .5, nec)}${row("Gustos", ing * .3, gus)}${row("Ahorro
         const c = cuotaMeta(m, a, n, t);
         $("m_res").innerHTML = `<div class="res"><span class="small">Necesitas guardar</span><div class="big">${C.fmt(c)} al mes</div><p class="small" style="margin:6px 0 0">Equivale a unos ${C.fmt(c / 30)} al día durante ${mesesTxt(n)}${t ? `, considerando una TREA de ${t} %` : ""}.</p></div>`;
       }
-    },
-    {
-      id: "cinteres", tit: "Interés compuesto",
-      form: () => `<div class="fr"><label>Aporte mensual (S/)<input id="i_a" type="number" min="0" inputmode="decimal" value="100"></label><label>Años<input id="i_n" type="number" min="1" max="50" value="10"></label><label>Rendimiento anual (%)<input id="i_t" type="number" min="0" step="0.1" inputmode="decimal" value="5"></label><label>Monto inicial (S/)<input id="i_i" type="number" min="0" inputmode="decimal" value="0"></label></div><div id="i_res"></div>`,
-      calc: () => {
-        const r = valorFuturo(+$("i_a").value || 0, +$("i_n").value || 0, +$("i_t").value || 0, +$("i_i").value || 0);
-        $("i_res").innerHTML = `<div class="res"><span class="small">Tendrías aproximadamente</span><div class="big">${C.fmt(r.vf)}</div><div class="r3"><div><span class="small">Tú aportas</span><b>${C.fmt(r.aportado)}</b></div><div><span class="small">Intereses</span><b>${C.fmt(r.vf - r.aportado)}</b></div><div><span class="small">Intereses / total</span><b>${r.vf ? ((r.vf - r.aportado) / r.vf * 100).toFixed(0) : 0} %</b></div></div><p class="small" style="margin:8px 0 0">Simulación con tasa constante. Los rendimientos reales varían y no están garantizados.</p></div>`;
-      }
-    },
-    {
-      id: "cdeuda", tit: "¿Cuánto me cuesta mi deuda?",
-      form: () => `<div class="fr"><label>Deuda actual (S/)<input id="d_d" type="number" min="0" inputmode="decimal" placeholder="Ej. 1000"></label><label>TEA o TCEA (%)<input id="d_t" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Ej. 60"></label><label>Pago mensual (S/)<input id="d_c" type="number" min="0" inputmode="decimal" placeholder="Ej. 100"></label></div><div id="d_res"></div>`,
-      calc: () => {
-        const d = +$("d_d").value || 0, t = +$("d_t").value || 0, c = +$("d_c").value || 0;
-        if (!d || !c) { $("d_res").innerHTML = ""; return; }
-        const r = pagarDeuda(d, t, c);
-        $("d_res").innerHTML = r.nunca ? `<div class="res"><div class="big" style="color:var(--acc)">Nunca terminarías</div><p class="small" style="margin:6px 0 0">Solo de intereses se generan unos ${C.fmt(r.interesMes)} al mes. Necesitas pagar más que eso para que la deuda baje.</p></div>`
-          : `<div class="res"><span class="small">Terminarías de pagar en</span><div class="big">${mesesTxt(r.meses)}</div><div class="r3"><div><span class="small">Pagarías en total</span><b>${C.fmt(r.total)}</b></div><div><span class="small">Solo intereses</span><b>${C.fmt(r.intereses)}</b></div><div><span class="small">Con S/ ${Math.round(c * 1.5)} al mes</span><b>${mesesTxt(pagarDeuda(d, t, c * 1.5).meses)}</b></div></div><p class="small" style="margin:8px 0 0">Supone que no haces nuevas compras y la tasa no cambia. Es una estimación.</p></div>`;
-      }
     }
   ];
 
@@ -308,6 +289,7 @@ ${l.src ? `<div class="src">Fuentes: ${l.src.map(s => `<a href="${s[1]}" target=
     if ($("rNext")) $("rNext").addEventListener("click", () => abrir(L[i + 1].id));
     $("rIn").querySelectorAll("[data-calc]").forEach(b => b.addEventListener("click", () => irCalc(b.dataset.calc)));
     $("rIn").querySelectorAll("[data-goto2]").forEach(b => b.addEventListener("click", () => { cerrar(); C.ver(b.dataset.goto2); }));
+    if (!$("reader").classList.contains("on")) { try { history.pushState({ luka: "leccion" }, ""); } catch (e) {} }
     $("reader").classList.add("on"); $("reader").querySelector(".rbody").scrollTop = 0;
   }
   function cerrar() { $("reader").classList.remove("on"); }
@@ -318,7 +300,8 @@ ${l.src ? `<div class="src">Fuentes: ${l.src.map(s => `<a href="${s[1]}" target=
     C = ctx; C.S.aprende = C.S.aprende || {};
     $("lecs").addEventListener("click", e => { const b = e.target.closest("[data-l]"); if (b) abrir(b.dataset.l); });
     document.querySelectorAll(".tabs2 button").forEach(b => b.addEventListener("click", () => tab(b.dataset.t)));
-    $("rBack").addEventListener("click", cerrar);
+    $("rBack").addEventListener("click", () => { if (history.state && history.state.luka === "leccion") history.back(); else cerrar(); });
+    window.addEventListener("popstate", () => { if ($("reader").classList.contains("on")) cerrar(); });
     document.addEventListener("keydown", e => { if (e.key === "Escape") cerrar(); });
     render();
   }
