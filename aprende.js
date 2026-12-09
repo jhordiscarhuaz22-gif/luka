@@ -97,7 +97,7 @@
 <p>La referencia habitual es entre <b>3 y 6 meses de tus gastos esenciales</b>. Si recién empiezas, ponte una primera meta pequeña: <b>un mes</b>. Luego sube poco a poco.</p>
 <h3>¿Dónde guardarlo?</h3>
 <ul><li>En una cuenta de ahorros <b>separada</b> de la que usas a diario, para no gastarla sin querer.</li><li>Que puedas retirar rápido. No en acciones ni en depósitos que te penalicen si sacas antes.</li><li>En una entidad supervisada por la SBS que sea miembro del <b>Fondo de Seguro de Depósitos (FSD)</b>, que protege tus depósitos hasta <b>${FSD.monto}</b> por persona y por entidad (${FSD.periodo}; el monto se actualiza cada trimestre).</li></ul>
-<div class="box hoy"><h3>Para hacer hoy</h3>Calcula tu meta con tus gastos esenciales reales.<br><button class="pri" data-calc="cemerg" style="margin-top:10px">Calcular mi fondo</button></div>`,
+<div class="box hoy"><h3>Para hacer hoy</h3>Suma tus gastos esenciales de un mes (en el Resumen de Luka los ves) y multiplícalo por 3: esa es tu primera meta.</div>`,
       q: { p: "¿Dónde conviene guardar el fondo de emergencia?", o: ["En acciones, porque rinden más", "En una cuenta de ahorros separada y de fácil acceso", "En efectivo dentro de la billetera"], c: 1, e: "Debe estar disponible rápido y protegido; por eso una cuenta de ahorros separada en una entidad supervisada es lo usual." },
       src: [["Fondo de Seguro de Depósitos: cobertura dic. 2026 (El Peruano)", "https://elperuano.pe/noticia/310329-proteccion-para-los-ahorros-sbs-actualiza-a-s-125100-la-cobertura-del-seguro-de-depositos"], ["Superintendencia de Banca, Seguros y AFP", "https://www.sbs.gob.pe"]]
     },
@@ -108,7 +108,7 @@
 <p>Con esos datos el plan sale solo: S/ 2,400 en 12 meses son <b>S/ 200 al mes</b>, o unos <b>S/ 6.60 al día</b>. Dividir la meta en montos pequeños la vuelve alcanzable.</p>
 <h3>Trucos que funcionan</h3>
 <ul><li><b>Automatiza:</b> programa una transferencia a tu cuenta de ahorro el día que cobras.</li><li><b>Ponle nombre:</b> muchas apps bancarias permiten “alcancías” con nombre. Ver “Laptop” motiva más que ver “Ahorros”.</li><li><b>Usa ingresos extra:</b> gratificaciones, propinas o un cachuelo pueden ir directo a la meta.</li><li><b>Mide tu avance</b> cada mes y celebra cuando llegues a la mitad.</li></ul>
-<div class="box hoy"><h3>Para hacer hoy</h3>Define una meta con monto y fecha, y calcula cuánto necesitas al mes.<br><button class="pri" data-calc="cmeta" style="margin-top:10px">Calcular mi meta</button></div>`,
+<div class="box hoy"><h3>Para hacer hoy</h3>Escribe tu meta con monto y fecha, divídela entre los meses que faltan y programa ese ahorro el día que cobras.</div>`,
       q: { p: "¿Cuál de estas es una meta bien planteada?", o: ["Ahorrar más este año", "Juntar S/ 900 para mi viaje en junio, guardando S/ 150 al mes", "No gastar en nada"], c: 1, e: "Tiene monto, fecha y un plan mensual." }
     },
     {
@@ -220,8 +220,8 @@
   // ---------- calculadoras ----------
   const CALC = [
     {
-      id: "c503020", tit: "Regla 50/30/20 con tus gastos reales",
-      form: () => `<div class="fr"><label>Ingreso mensual (S/)<input id="k_ing" type="number" min="0" inputmode="decimal" value="${esc(C.S.aprende.ingreso || "")}" placeholder="Ej. 1500"></label></div><div id="k_res"></div>`,
+      id: "c503020", tit: "¿Cómo repartir mi plata? (regla 50/30/20)",
+      form: () => `<p class="small" style="margin:0 0 10px">Escribe cuánto dinero recibes al mes y Luka te dice cuánto deberías destinar a necesidades, gustos y ahorro, y cómo vas este mes con lo que ya registraste.</p><div class="fr"><label>Ingreso mensual (S/)<input id="k_ing" type="number" min="0" inputmode="decimal" value="${esc(C.S.aprende.ingreso || "")}" placeholder="Ej. 1500"></label></div><div id="k_res"></div>`,
       calc: () => {
         const ing = parseFloat($("k_ing").value) || 0; C.S.aprende.ingreso = ing || ""; C.guardar();
         if (!ing) { $("k_res").innerHTML = `<div class="res small">Escribe tu ingreso para ver cuánto te corresponde en cada bolsa.</div>`; return; }
@@ -230,27 +230,6 @@
         $("k_res").innerHTML = `<div class="res"><div class="r3"><div><span class="small">Necesidades 50 %</span><b>${C.fmt(ing * .5)}</b></div><div><span class="small">Gustos 30 %</span><b>${C.fmt(ing * .3)}</b></div><div><span class="small">Ahorro 20 %</span><b>${C.fmt(ing * .2)}</b></div></div>
 ${row("Necesidades", ing * .5, nec)}${row("Gustos", ing * .3, gus)}${row("Ahorro posible", ing * .2, Math.max(0, aho), "aho")}
 <p class="small" style="margin:12px 0 0">Con lo registrado este mes. Necesidades: comida, transporte, estudio, salud y servicios. Gustos: bebidas, gustos y ocio, otros. ${aho < 0 ? "<b>Este mes tus gastos superan tu ingreso.</b>" : aho < ing * .2 ? "Te falta para llegar al 20 % de ahorro: revisa tus gustos." : "¡Vas bien con tu ahorro!"}</p></div>`;
-      }
-    },
-    {
-      id: "cemerg", tit: "Fondo de emergencia",
-      form: () => { const p = Math.round(promedioNecesidades()); return `<div class="fr"><label>Gastos esenciales al mes (S/)<input id="e_g" type="number" min="0" inputmode="decimal" value="${p || ""}" placeholder="Ej. 900"></label><label>Meses de respaldo<input id="e_m" type="number" min="1" max="12" value="${esc(C.S.aprende.emeses || 3)}"></label><label>Ya tengo ahorrado (S/)<input id="e_a" type="number" min="0" inputmode="decimal" value="${esc(C.S.aprende.eact || "")}" placeholder="0"></label><label>Puedo guardar al mes (S/)<input id="e_c" type="number" min="0" inputmode="decimal" value="${esc(C.S.aprende.ecuota || "")}" placeholder="Ej. 100"></label></div><p class="small">${p ? "Gastos esenciales sugeridos a partir de lo que registraste en Luka." : ""}</p><div id="e_res"></div>`; },
-      calc: () => {
-        const g = +$("e_g").value || 0, m = +$("e_m").value || 3, a = +$("e_a").value || 0, c = +$("e_c").value || 0;
-        Object.assign(C.S.aprende, { emeses: m, eact: a || "", ecuota: c || "" }); C.guardar();
-        if (!g) { $("e_res").innerHTML = ""; return; }
-        const meta = g * m, falta = Math.max(0, meta - a), t = c ? Math.ceil(falta / c) : null;
-        $("e_res").innerHTML = `<div class="res"><span class="small">Tu meta</span><div class="big">${C.fmt(meta)}</div><div class="meter"><i style="width:${Math.min(100, a / meta * 100).toFixed(0)}%"></i></div><p class="small" style="margin:8px 0 0">${falta ? `Te faltan ${C.fmt(falta)}. ${t ? `Guardando ${C.fmt(c)} al mes llegas en ${mesesTxt(t)}.` : "Indica cuánto puedes guardar al mes."}` : "¡Ya tienes tu fondo completo!"}</p></div>`;
-      }
-    },
-    {
-      id: "cmeta", tit: "¿Cuánto ahorrar para mi meta?",
-      form: () => `<div class="fr"><label>Meta (S/)<input id="m_m" type="number" min="0" inputmode="decimal" placeholder="Ej. 2400"></label><label>Plazo (meses)<input id="m_n" type="number" min="1" value="12"></label><label>Ya tengo (S/)<input id="m_a" type="number" min="0" inputmode="decimal" placeholder="0"></label><label>TREA de tu cuenta (%)<input id="m_t" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Ej. 3"></label></div><div id="m_res"></div>`,
-      calc: () => {
-        const m = +$("m_m").value || 0, n = Math.max(1, +$("m_n").value || 1), a = +$("m_a").value || 0, t = +$("m_t").value || 0;
-        if (!m) { $("m_res").innerHTML = ""; return; }
-        const c = cuotaMeta(m, a, n, t);
-        $("m_res").innerHTML = `<div class="res"><span class="small">Necesitas guardar</span><div class="big">${C.fmt(c)} al mes</div><p class="small" style="margin:6px 0 0">Equivale a unos ${C.fmt(c / 30)} al día durante ${mesesTxt(n)}${t ? `, considerando una TREA de ${t} %` : ""}.</p></div>`;
       }
     }
   ];
