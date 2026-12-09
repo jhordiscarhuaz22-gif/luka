@@ -60,6 +60,11 @@ main{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
 @keyframes ring{50%{box-shadow:0 0 0 14px rgba(232,115,107,.2)}}
 #cancelB{min-height:36px;border-radius:18px;font-size:14px;padding:0 12px;flex:none}
 .cam{width:44px;min-width:44px;height:48px;border:0;background:none;color:var(--mut);padding:0;display:grid;place-items:center}
+.fmenu{position:absolute;left:10px;bottom:calc(100% + 8px);background:var(--bg);border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px rgba(15,51,34,.18);padding:6px;display:none;flex-direction:column;min-width:220px;z-index:5}
+.fmenu.on{display:flex}
+.fmenu button{display:flex;align-items:center;gap:12px;border:0;background:none;min-height:52px;padding:0 14px;border-radius:12px;font-weight:600;font-size:16px;text-align:left}
+.fmenu button:active,.fmenu button:hover{background:var(--soft)}
+.fmenu svg{color:var(--acc)}
 .thumb{max-width:200px;max-height:220px;border-radius:12px;display:block}
 #eImg{max-height:120px;border-radius:10px;display:none;margin:8px 0 0}
 .recbar{position:absolute;inset:0 78px 0 10px;display:none;align-items:center;gap:10px;padding:0 6px;background:var(--bg);font-size:15px}
@@ -224,7 +229,8 @@ nav svg{width:22px;height:22px}
 </main>
 
 <div class="comp" id="comp">
-  <button class="cam" id="camB" aria-label="Foto de boleta"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button><input id="camF" type="file" accept="image/*" hidden>
+  <button class="cam" id="camB" aria-label="Foto de boleta"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button><input id="camF" type="file" accept="image/*" hidden><input id="camC" type="file" accept="image/*" capture="environment" hidden>
+  <div class="fmenu" id="fmenu" role="menu"><button id="fTomar" role="menuitem"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Tomar foto</button><button id="fGal" role="menuitem"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>Elegir de la galería</button></div>
   <textarea id="txt" rows="1" placeholder="Escribe un gasto…"></textarea>
   <div class="recbar" id="recbar"><span class="dot"></span><span id="tm">0:00</span><span class="live" id="live">Te escucho…</span><button id="cancelB" type="button">✕ Cancelar</button></div>
   <button class="mic" id="mic" aria-label="Mantén presionado para hablar">

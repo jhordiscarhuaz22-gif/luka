@@ -189,8 +189,14 @@ async function prepararImagen(file){
   x.putImageData(im,0,0);
   const t=document.createElement("canvas"),kt=Math.min(1,320/Math.max(bmp.width,bmp.height));t.width=Math.round(bmp.width*kt);t.height=Math.round(bmp.height*kt);t.getContext("2d").drawImage(bmp,0,0,t.width,t.height);
   return {c,thumb:t.toDataURL("image/jpeg",.6)}}
-$("camB").addEventListener("click",()=>$("camF").click());
-$("camF").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+const fmenu=$("fmenu");
+$("camB").addEventListener("click",e=>{e.stopPropagation();fmenu.classList.toggle("on")});
+document.addEventListener("click",e=>{if(!fmenu.contains(e.target))fmenu.classList.remove("on")});
+$("fTomar").addEventListener("click",()=>{fmenu.classList.remove("on");$("camC").click()});
+$("fGal").addEventListener("click",()=>{fmenu.classList.remove("on");$("camF").click()});
+$("camC").addEventListener("change",e=>leerFoto(e));
+$("camF").addEventListener("change",e=>leerFoto(e));
+async function leerFoto(e){const f=e.target.files[0];e.target.value="";if(!f)return;
   toast("Leyendo tu boleta… 0%");
   try{await cargarOCR();const {c,thumb}=await prepararImagen(f);
     if(!ocr)ocr=await Tesseract.createWorker("spa",1,{...(window.LUKA_OCR||{}),logger:m=>{if(m.status==="recognizing text")toast("Leyendo tu boleta… "+Math.round(m.progress*100)+"%");else if(/load/.test(m.status))toast("Preparando el lector (solo la 1.ª vez)…")}});
@@ -199,7 +205,7 @@ $("camF").addEventListener("change",async e=>{const f=e.target.files[0];e.target
     $("eT").textContent="Revisa tu boleta";$("eImg").src=thumb;$("eImg").style.display="block";
     $("eNota").textContent=r.monto==null?"No encontré el total: escríbelo tú.":r.confianza==="alta"?"Revisa que el total sea correcto y guarda.":"No estoy seguro del total: compáralo con la foto.";
     $("eD").value=r.descripcion;$("eC").value=r.categoria;$("eM").value=r.monto??"";$("eF").value=r.fecha;$("eX").textContent="Descartar";$("sheet").classList.add("on");
-  }catch(err){toast(err&&err.message==="red"?"Necesitas internet la primera vez para leer boletas.":"No pude leer la foto. Prueba con más luz y la boleta recta.")}});
+  }catch(err){toast(err&&err.message==="red"?"Necesitas internet la primera vez para leer boletas.":"No pude leer la foto. Prueba con más luz y la boleta recta.")}}
 function guardarBoleta(){const m=parseFloat($("eM").value);if(!(m>0)){toast("Escribe el total de la boleta.");return}
   const o={id:nid(),creado:Date.now(),origen:"boleta",monto:Math.round(m*100)/100,categoria:$("eC").value,descripcion:$("eD").value.trim()||"Compra con boleta",fecha:$("eF").value||hoy()};
   S.gastos.push(o);S.chat.push({de:"yo",img:nuevo.thumb});S.chat.push({de:"bot",ids:[o.id]});
