@@ -31,8 +31,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 /* barra superior */
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line);background:var(--bg)}
 .logo{font-family:var(--font);font-weight:700;font-size:21px;display:flex;align-items:center;gap:8px}
-.logo i{width:30px;height:30px;border-radius:10px;background:var(--pe);position:relative}
-.logo i::after{content:"L";position:absolute;inset:0;display:grid;place-items:center;font:800 16px var(--font);color:var(--on)}
+.logo svg{width:32px;height:32px;flex:none;filter:drop-shadow(0 1px 2px rgba(20,80,50,.25))}
 .logo small{font:500 12px var(--font);color:var(--mut);margin-left:2px}
 #inst{display:none;min-height:36px;font-size:14px;background:var(--pe);color:var(--on);border:0;font-weight:700}
 main{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
@@ -174,7 +173,7 @@ nav svg{width:22px;height:22px}
 </style>
 </head>
 <body>
-<div class="top"><div class="logo"><i></i>Luka<small>tus gastos al toque</small></div><button id="inst">Instalar app</button></div>
+<div class="top"><div class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="cg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#e9edf0"/><stop offset="1" stop-color="#cfd5da"/></radialGradient></defs><circle cx="32" cy="32" r="31" fill="#cfd5da"/><circle cx="32" cy="32" r="27" fill="url(#cg)"/><circle cx="32" cy="32" r="24.5" fill="none" stroke="#b3bcc4" stroke-width="1.2"/><text x="32.5" y="41" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-weight="800" font-size="25" fill="#1d5c3f">S/</text></svg>Luka<small>tus gastos al toque</small></div><button id="inst">Instalar app</button></div>
 
 <main id="main">
   <section class="view on" id="v-chat">
