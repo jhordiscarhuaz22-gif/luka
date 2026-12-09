@@ -327,6 +327,13 @@ let borrarArm=0;
 $("delAll").addEventListener("click",()=>{if(Date.now()-borrarArm>4000){borrarArm=Date.now();toast("Toca otra vez para borrar TODOS tus datos");return}
   borrarArm=0;const ac=S.acepto,ap=S.apariencia;S={gastos:[],chat:[],pres:{},aprende:{},acepto:ac,apariencia:ap};guardar();render();toast("Se borraron tus datos de este celular")});
 
+/* ---------- actualización única: mejores descripciones y categorías nuevas para lo ya registrado ---------- */
+if(!S.migr2){try{const NUEVAS=["Mascotas","Hogar","Ropa y cuidado","Regalos","Deudas y pagos"];
+  for(let i=0;i<S.chat.length;i++){const m=S.chat[i];if(m.de!=="bot"||!m.ids||!m.ids.length)continue;const yo=S.chat[i-1];if(!yo||yo.de!=="yo"||!yo.t)continue;
+    const r=P.interpretar(yo.t,hoy(),{voz:!!yo.voz});if(r.length!==m.ids.length)continue;
+    m.ids.forEach((id,k)=>{const g=S.gastos.find(x=>x.id===id);if(!g||Math.abs(g.monto-r[k].monto)>.001)return;g.descripcion=r[k].descripcion;if(NUEVAS.includes(r[k].categoria))g.categoria=r[k].categoria})}
+  }catch(e){}S.migr2=1;guardar()}
+
 /* ---------- aprende ---------- */
 if(window.LukaAprende)LukaAprende.init({get S(){return S},guardar,fmt,toast,hoy,CATS,ver});
 

@@ -4,8 +4,8 @@
   let C = null; // contexto que entrega app.js
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const NECESIDADES = ["Comida", "Transporte", "Estudio", "Salud", "Servicios"];
-  const GUSTOS = ["Bebidas", "Gustos y ocio", "Otros"];
+  const NECESIDADES = ["Comida", "Transporte", "Estudio", "Mascotas", "Salud", "Hogar", "Servicios", "Ropa y cuidado", "Deudas y pagos"];
+  const GUSTOS = ["Bebidas", "Gustos y ocio", "Regalos", "Otros"];
   const FSD = { monto: "S/ 125,100", periodo: "diciembre 2026 – febrero 2027" };
 
   // ---------- utilidades financieras ----------
@@ -220,7 +220,7 @@
         const row = (n, meta, real, extra) => `<div style="margin-top:12px"><div style="display:flex;justify-content:space-between;gap:8px"><b>${n}</b><span class="small" style="white-space:nowrap">${C.fmt(real)} de ${C.fmt(meta)}</span></div><div class="meter"><i style="width:${Math.min(100, meta ? real / meta * 100 : 0).toFixed(0)}%;${real > meta && extra !== "aho" ? "background:#e8736b" : ""}"></i></div></div>`;
         $("k_res").innerHTML = `<div class="res"><div class="r3"><div><span class="small">Necesidades 50 %</span><b>${C.fmt(ing * .5)}</b></div><div><span class="small">Gustos 30 %</span><b>${C.fmt(ing * .3)}</b></div><div><span class="small">Ahorro 20 %</span><b>${C.fmt(ing * .2)}</b></div></div>
 ${row("Necesidades", ing * .5, nec)}${row("Gustos", ing * .3, gus)}${row("Ahorro posible", ing * .2, Math.max(0, aho), "aho")}
-<p class="small" style="margin:12px 0 0">Con lo registrado este mes. Necesidades: comida, transporte, estudio, salud y servicios. Gustos: bebidas, gustos y ocio, otros. ${aho < 0 ? "<b>Este mes tus gastos superan tu ingreso.</b>" : aho < ing * .2 ? "Te falta para llegar al 20 % de ahorro: revisa tus gustos." : "¡Vas bien con tu ahorro!"}</p></div>`;
+<p class="small" style="margin:12px 0 0">Con lo registrado este mes. Necesidades: comida, transporte, estudio, mascotas, salud, hogar, servicios, ropa y cuidado, deudas. Gustos: bebidas, gustos y ocio, regalos, otros. ${aho < 0 ? "<b>Este mes tus gastos superan tu ingreso.</b>" : aho < ing * .2 ? "Te falta para llegar al 20 % de ahorro: revisa tus gustos." : "¡Vas bien con tu ahorro!"}</p></div>`;
       }
     }
   ];

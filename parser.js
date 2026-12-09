@@ -1,17 +1,25 @@
 // Bolsillo: convierte frases habladas o escritas en gastos.
 (function (root) {
+  // Categorías (el orden de KW importa: lo más específico primero)
   const CATS = [
     ["Comida", "#ffb98a"], ["Bebidas", "#86d7f0"], ["Transporte", "#a9c3ff"], ["Estudio", "#cdb8ff"],
-    ["Gustos y ocio", "#ffa8c8"], ["Salud", "#8fe3b5"], ["Servicios", "#ffe08a"], ["Otros", "#cfd4d8"]
+    ["Mascotas", "#e3c29b"], ["Salud", "#8fe3b5"], ["Hogar", "#b9dc8c"], ["Servicios", "#ffe08a"],
+    ["Ropa y cuidado", "#f3b0e3"], ["Gustos y ocio", "#ffa8c8"], ["Regalos", "#ffc9a8"],
+    ["Deudas y pagos", "#ff9d9d"], ["Otros", "#cfd4d8"]
   ];
   const KW = [
-    ["Transporte", /pasaj|bus\b|buses|combi|micro\b|taxi|uber|indrive|didi|cabify|metro|tren|corredor|metropolitano|gasolina|mototaxi|colectivo|movilidad|peaje|cochera/i],
-    ["Estudio", /impresi|imprimi|copia|fotocopia|libro|cuaderno|[uú]tiles|curso|anillad|lapicero|lapiz|lápiz|universidad|matr[ií]cula|separata|tesis|folder|engrapa|plastific|escaneo|escane/i],
+    ["Mascotas", /perr|gat[oai]|mascota|cachorr|veterin|croqueta|dog ?chow|ricocan|mimaskot|arena para|pulgas|antipulga|pet ?shop/i],
+    ["Deudas y pagos", /tarjeta de cr[eé]dito|pago de (la )?tarjeta|cuota|pr[eé]stamo|deuda|cr[eé]dito|pr[eé]stamo|letra|financiamiento/i],
+    ["Transporte", /pasaj|bus\b|buses|combi|micro\b|taxi|uber|indrive|didi|cabify|metro\b|tren|corredor|metropolitano|gasolina|mototaxi|colectivo|movilidad|peaje|cochera|estacionamiento|grifo/i],
+    ["Estudio", /impresi|imprimi|copia|fotocopia|libro|cuaderno|[uú]tiles|curso|anillad|lapicero|lapiz|lápiz|universidad|matr[ií]cula|separata|tesis|folder|engrapa|plastific|escane|pensi[oó]n|promoci[oó]n|graduaci|inscripci[oó]n al curso|diploma|bachiller/i],
+    ["Salud", /farmacia|pastilla|medic|doctor|consulta|botica|inkafarma|mifarma|vitamina|dentista|cl[ií]nica|an[aá]lisis|lentes|[oó]ptica|terapia/i],
+    ["Hogar", /alquiler|cuarto|departamento|limpieza|detergente|lej[ií]a|escoba|papel higi[eé]nico|foco|mueble|cocina|olla|s[aá]banas|ferreter|promart|sodimac|maestro|plaza vea casa|gas\b|bal[oó]n de gas/i],
+    ["Servicios", /recarga|celular|internet|\bluz\b|agua potable|recibo|plan\b|suscripci|netflix|spotify|disney|youtube premium|lavander|cable|tel[eé]fono|icloud|google one/i],
+    ["Ropa y cuidado", /ropa|zapatill|zapato|polo|casaca|pantal[oó]n|jean|camisa|vestido|medias|corte de pelo|peluquer|barber|shampoo|champ[uú]|jab[oó]n|desodorante|crema|perfume|maquillaje|u[nñ]as|cepillo de dientes|pasta dental/i],
+    ["Regalos", /regalo|cumplea[nñ]os|propina para|para mi mam|para mi pap|para mi herman|ofrenda|donaci[oó]n|colecta|chancha/i],
     ["Bebidas", /bebida|gaseosa|agua\b|aguita|jugo|caf[eé]|cerveza|chela|chicha|\bt[eé]\b|inca ?kola|coca|refresco|emoliente|frugos|energizante|volt/i],
-    ["Comida", /almuer|comida|comer|men[uú]|desayun|cena|lonche|pollo|pan\b|snack|galleta|fruta|mercado|chifa|hamburg|pizza|salchipapa|ceviche|antojo|golosina|caramelo|chupete|gomita|chocolate|sangu|empanada|tamal|choclo|keke|queque/i],
-    ["Gustos y ocio", /cine|juego|salida|regalo|ropa|zapatill|netflix|spotify|fiesta|helado|discoteca|tono|concierto|entrada|gusto|polo|casaca/i],
-    ["Salud", /farmacia|pastilla|medic|doctor|consulta|botica|inkafarma|mifarma|vitamina|dentista/i],
-    ["Servicios", /recarga|celular|internet|\bluz\b|plan\b|suscripci|corte de pelo|peluquer|lavander|alquiler|cuarto/i]
+    ["Comida", /almuer|comida|comer|men[uú]|desayun|cena|lonche|pollo|pan\b|snack|galleta|fruta|mercado|chifa|hamburg|pizza|salchipapa|ceviche|antojo|golosina|caramelo|chupete|gomita|chocolate|sangu|empanada|tamal|choclo|keke|queque|arroz|carne|huevo|leche|verdura|abarrotes/i],
+    ["Gustos y ocio", /cine|juego|salida|fiesta|helado|discoteca|tono|concierto|entrada|gusto|bar\b|karaoke|viaje|paseo|carrera|evento|partido|playstation|steam/i]
   ];
   const UNI = { cero:0, un:1, uno:1, una:1, dos:2, tres:3, cuatro:4, cinco:5, seis:6, siete:7, ocho:8, nueve:9, diez:10, once:11, doce:12, trece:13, catorce:14, quince:15, dieciseis:16, "dieciséis":16, diecisiete:17, dieciocho:18, diecinueve:19, veinte:20, veintiuno:21, veintiun:21, veintidos:22, "veintidós":22, veintitres:23, "veintitrés":23, veinticuatro:24, veinticinco:25, veintiseis:26, "veintiséis":26, veintisiete:27, veintiocho:28, veintinueve:29 };
   const DEC = { treinta:30, cuarenta:40, cincuenta:50, sesenta:60, setenta:70, ochenta:80, noventa:90 };
@@ -66,7 +74,14 @@
   }
 
   const STOP = /(?<![\p{L}\d])(hemos|he|hoy|gastado|gast[eé]|gastamos|pagu[eé]|pagamos|compr[eé]|en|de|del|por|el|la|los|las|un|una|unos|unas|soles|sol|lucas|luca|d[oó]lares?|mi|me|y|tambi[eé]n|luego|despu[eé]s|ademas|además|aparte|otro|otra|con|para|al|a|registra|anota|pon)(?![\p{L}])/giu;
-  function limpiar(d) { return d.replace(STOP, " ").replace(/[.,;:¿?¡!]/g, " ").replace(/\s+/g, " ").trim(); }
+  // Palabras de relleno que se quitan solo al inicio o al final ("gasté en", "de", "soles"...); las del medio se respetan: "pollo para el perro"
+  const RELLENO = /^(hoy|ayer|anteayer|hemos|he|ha|hemos gastado|gastado|gast[eé]|gastamos|gaste|pagu[eé]|pagamos|compr[eé]|compramos|gasto|gastos|en|de|del|por|el|la|los|las|un|una|unos|unas|soles|sol|lucas|luca|d[oó]lares?|mi|me|y|e|tambi[eé]n|luego|despu[eé]s|adem[aá]s|aparte|otro|otra|con|al|a|registra|anota|pon|c[eé]ntimos?|s\/)$/iu;
+  function limpiar(d) {
+    let w = d.replace(/[.,;:¿?¡!"“”]/g, " ").replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
+    while (w.length && RELLENO.test(w[0])) w.shift();
+    while (w.length && (RELLENO.test(w[w.length - 1]) || /^(para|el|la|de)$/i.test(w[w.length - 1]))) w.pop();
+    return w.join(" ");
+  }
   function categoria(txt) { for (const [c, r] of KW) if (r.test(txt)) return c; return null; }
   function capital(s) { return s ? s[0].toUpperCase() + s.slice(1) : s; }
 
@@ -79,7 +94,7 @@
   }
 
   // Topes razonables por gasto: si el dictado junta "cinco cincuenta" como "550", se corrige a 5.50
-  const TOPE = { "Comida": 150, "Bebidas": 60, "Transporte": 80, "Estudio": 120, "Salud": 200, "Servicios": 250, "Gustos y ocio": 250, "Otros": 150 };
+  const TOPE = { "Comida": 150, "Bebidas": 60, "Transporte": 80, "Estudio": 120, "Mascotas": 150, "Salud": 200, "Hogar": 250, "Servicios": 250, "Ropa y cuidado": 200, "Gustos y ocio": 250, "Regalos": 200, "Deudas y pagos": 500, "Otros": 150 };
   function corregirVoz(g, token, despuesTxt) {
     if (!/^\d{3,4}$/.test(token) || /^\s*(soles|sol|lucas|luca)\b/.test(despuesTxt)) return g;
     const v = +token, partido = Math.floor(v / 100) + (v % 100) / 100, tope = TOPE[g.categoria] || 150;
@@ -119,12 +134,15 @@
 
   // ---------- Boletas / facturas / capturas de Yape-Plin (texto ya leído por OCR) ----------
   const TIENDAS = [
+    ["Mascotas", /veterinari|pet ?shop|mimaskot|superpet|agrovet/i],
+    ["Hogar", /promart|sodimac|maestro|casa ?&? ?ideas|ferreter/i],
+    ["Ropa y cuidado", /saga|ripley|oechsle|h&m|zara|adidas|nike|bata|platanitos|barber/i],
     ["Comida", /poll?er[ií]a|pollo|brasa|kfc|bembos|pardos|norky|roky|popeyes|mcdonald|burger|papa john|pizza hut|chifa|polleri|restaurant|cevicher|panader|tottus|plaza ?vea|wong|vivanda|makro|mass\b|tambo|oxxo|minimarket|bodega|market/i],
     ["Salud", /inkafarma|mifarma|boticas?|farmacia|cl[ií]nica/i],
     ["Estudio", /librer[ií]a|tai loy|copias|fotocopi|impresiones|universidad|univ\.|admisi[oó]n|matr[ií]cula|pensi[oó]n|colegio|instituto|unac|upc|usmp|pucp/i],
     ["Transporte", /primax|repsol|petroper[uú]|pecsa|grifo|uber|cabify|indrive|didi|metropolitano|atu\b/i],
-    ["Gustos y ocio", /cineplanet|cinemark|cin[eé]polis|saga|ripley|oechsle|falabella|adidas|nike|steam|netflix|spotify/i],
-    ["Servicios", /claro|movistar|entel|bitel|enel|luz del sur|sedapal|calidda/i]
+    ["Gustos y ocio", /cineplanet|cinemark|cin[eé]polis|steam|teleticket|joinnus/i],
+    ["Servicios", /claro|movistar|entel|bitel|enel|luz del sur|sedapal|calidda|netflix|spotify/i]
   ];
   const MONTO = /(?:s\/\.?|s\s?\/|pen)?\s*(\d{1,5}(?:[.,]\d{3})*[.,]\d{2})(?!\d)/gi;
   const aNum = s => { s = s.replace(/[.,](?=\d{3}(?:[.,]|$))/g, ""); return parseFloat(s.replace(",", ".")); };
