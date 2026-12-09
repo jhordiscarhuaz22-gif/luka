@@ -126,12 +126,11 @@ const delMes=k=>S.gastos.filter(g=>g.fecha.slice(0,7)===k);
 function resumen(){
   const r=rango(per),a=enRango(r),tot=a.reduce((s,g)=>s+g.monto,0);
   if(per.t==="mes")mesSel=r.k;
-  document.querySelectorAll("#perT button").forEach(b=>b.classList.toggle("on",b.dataset.t===per.t));
   $("perLab").textContent=r.lab;$("perPrev").disabled=per.t==="todo";$("perNext").disabled=per.t==="todo"||rango(mover(per,1)).ini>hoy();
   $("tot").textContent=fmt(tot);
   if(per.t==="todo")$("cmp").textContent=a.length?`Desde el ${dia(r.ini).toLocaleDateString("es-PE",{day:"numeric",month:"long",year:"numeric"})}`:"Aún no hay gastos";
   else{const rp=rango(mover(per,-1)),ant=enRango(rp).reduce((s,g)=>s+g.monto,0);
-    $("cmp").textContent=ant?`${tot>=ant?"▲":"▼"} ${Math.abs((tot-ant)/ant*100).toFixed(0)}% frente al periodo anterior (${fmt(ant)})`:"Sin datos del periodo anterior"}
+    $("cmp").textContent=ant?`${tot>=ant?"▲":"▼"} ${Math.abs((tot-ant)/ant*100).toFixed(0)}% frente al mes anterior (${fmt(ant)})`:"Sin datos del mes anterior"}
   const finE=r.fin<hoy()?r.fin:hoy(),dias=Math.max(1,Math.round((dia(finE)-dia(r.ini))/864e5)+1);
   $("k1").textContent=r.ini>hoy()?"–":fmt(tot/dias);$("k2").textContent=a.length;const pc=porCat(a);$("k3").textContent=pc[0]?pc[0][0]:"–";
   const mx=a.reduce((q,g)=>!q||g.monto>q.monto?g:q,null);$("k4").textContent=mx?fmt(mx.monto):"–";
@@ -158,7 +157,6 @@ function dibujar(){const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
   const im=v.indexOf(Math.max(...v));if(v[im])s+=`<text x="${Math.min(W-34,Math.max(34,pl+im*bw+bw/2))}" y="12" font-size="12" text-anchor="middle" fill="${ink}">${fmt(v[im])}</text>`;
   svg.innerHTML=s}
 new ResizeObserver(dibujar).observe($("dfig"));
-$("perT").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;per={t:b.dataset.t,ref:hoy()};resumen()});
 $("perPrev").addEventListener("click",()=>{per=mover(per,-1);resumen()});
 $("perNext").addEventListener("click",()=>{per=mover(per,1);resumen()});
 let pt;$("pres").addEventListener("input",e=>{clearTimeout(pt);pt=setTimeout(()=>{S.pres[mesSel]=parseFloat(e.target.value)||0;guardar();resumen()},600)});
@@ -250,9 +248,9 @@ function estado(){const r=rango(per),a=enRango(r).sort((x,y)=>x.fecha.localeComp
 <h2>Por categoría</h2><table><tr><th>Categoría</th><th class="r">Monto</th><th class="r">%</th></tr>${pc.map(([c,v])=>`<tr><td>${esc(c)}</td><td class="r">${fmt(v)}</td><td class="r">${(v/tot*100).toFixed(1)}%</td></tr>`).join("")}</table>
 <h2>Detalle</h2><table><tr><th>Fecha</th><th>Categoría</th><th>Descripción</th><th class="r">Monto</th></tr>${a.map(g=>`<tr><td>${esc(g.fecha)}</td><td>${esc(g.categoria)}</td><td>${esc(g.descripcion)}</td><td class="r">${fmt(g.monto)}</td></tr>`).join("")}<tr><th colspan="3">Total</th><th class="r">${fmt(tot)}</th></tr></table></body></html>`}
 const archivo=()=>{const r=rango(per);return per.t==="mes"?mesSel:per.t==="anio"?r.ini.slice(0,4):per.t==="semana"?"semana "+r.ini:"todo"};
-$("pdfB").addEventListener("click",()=>{if(!enRango(rango(per)).length){toast("No hay gastos en este periodo.");return}
+$("pdfB").addEventListener("click",()=>{if(!enRango(rango(per)).length){toast("No hay gastos en este mes.");return}
   const w=window.open("","_blank");if(w){w.document.write(estado());w.document.close()}else bajar(`Estado de cuenta ${archivo()}.html`,estado(),"text/html")});
-$("csvB").addEventListener("click",()=>{const a=enRango(rango(per));if(!a.length){toast("No hay gastos en este periodo.");return}
+$("csvB").addEventListener("click",()=>{const a=enRango(rango(per));if(!a.length){toast("No hay gastos en este mes.");return}
   bajar(`Gastos ${archivo()}.csv`,"﻿Fecha;Categoria;Descripcion;Monto\n"+a.sort((x,y)=>x.fecha.localeCompare(y.fecha)).map(g=>[g.fecha,g.categoria,'"'+g.descripcion.replace(/"/g,'""')+'"',g.monto.toFixed(2).replace(".",",")].join(";")).join("\n"),"text/csv")});
 $("bakB").addEventListener("click",()=>bajar(`Luka respaldo ${hoy()}.json`,JSON.stringify(S),"application/json"));
 $("resB").addEventListener("click",()=>$("resF").click());
