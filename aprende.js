@@ -163,7 +163,7 @@
       sub: "Una rutina mensual para no perder el control",
       html: () => `<p>Planificar no es hacer un Excel perfecto: es sentarte <b>15 minutos una vez al mes</b>. Esta rutina funciona con Luka:</p>
 <ol><li><b>Revisa el Resumen</b> del mes que terminó: total, categoría más alta y gasto por día.</li><li><b>Compara con tu presupuesto:</b> ¿te pasaste? ¿en qué?</li><li><b>Elige un solo ajuste</b> para el próximo mes. Por ejemplo, “delivery solo los sábados”. Un cambio pequeño que cumples vale más que diez que abandonas.</li><li><b>Separa tu ahorro</b> apenas cobres y súmalo a tu meta.</li><li><b>Fija el presupuesto</b> del nuevo mes y descarga tu estado de cuenta en PDF para tu archivo.</li></ol>
-<div class="box hoy"><h3>Para hacer hoy</h3>Agenda en tu calendario un recordatorio el primer día de cada mes: “15 minutos con Luka”.<br><button class="pri" data-goto2="res" style="margin-top:10px">Ir al resumen</button></div>`,
+<div class="box hoy"><h3>Para hacer hoy</h3>Pon un recordatorio en tu calendario para el primer día de cada mes: “15 minutos con Luka”. Toca el botón, abre el archivo con tu app de Calendario y guárdalo.<div class="acts"><button class="pri" data-recordar="1">📅 Agregar recordatorio mensual</button><button data-goto2="res">Ir al resumen</button></div></div>`,
       q: { p: "¿Cuántos ajustes conviene elegir cada mes?", o: ["Uno, que realmente cumplas", "Diez, para avanzar rápido", "Ninguno"], c: 0, e: "Un cambio pequeño y sostenido funciona mejor que muchos que se abandonan." }
     }
   ];
@@ -268,8 +268,23 @@ ${l.src ? `<div class="src">Fuentes: ${l.src.map(s => `<a href="${s[1]}" target=
     if ($("rNext")) $("rNext").addEventListener("click", () => abrir(L[i + 1].id));
     $("rIn").querySelectorAll("[data-calc]").forEach(b => b.addEventListener("click", () => irCalc(b.dataset.calc)));
     $("rIn").querySelectorAll("[data-goto2]").forEach(b => b.addEventListener("click", () => { cerrar(); C.ver(b.dataset.goto2); }));
+    $("rIn").querySelectorAll("[data-recordar]").forEach(b => b.addEventListener("click", recordatorio));
     if (!$("reader").classList.contains("on")) { try { history.pushState({ luka: "leccion" }, ""); } catch (e) {} }
     $("reader").classList.add("on"); $("reader").querySelector(".rbody").scrollTop = 0;
+  }
+
+  // Archivo de calendario (.ics) con un evento que se repite el día 1 de cada mes a las 8 p. m.
+  function recordatorio() {
+    const d = new Date(), y = d.getMonth() === 11 ? d.getFullYear() + 1 : d.getFullYear(), m = (d.getMonth() + 1) % 12 + 1;
+    const f = `${y}${String(m).padStart(2, "0")}01`, uid = "luka-" + Date.now() + "@luka-peru.vercel.app";
+    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Luka//ES", "CALSCALE:GREGORIAN", "BEGIN:VEVENT", "UID:" + uid,
+      "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z",
+      "DTSTART;TZID=America/Lima:" + f + "T200000", "DTEND;TZID=America/Lima:" + f + "T201500", "RRULE:FREQ=MONTHLY;BYMONTHDAY=1",
+      "SUMMARY:15 minutos con Luka", "DESCRIPTION:Revisa tu resumen del mes\, elige un ajuste y fija tu presupuesto: https://luka-peru.vercel.app",
+      "BEGIN:VALARM", "TRIGGER:-PT0M", "ACTION:DISPLAY", "DESCRIPTION:15 minutos con Luka", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+    const u = URL.createObjectURL(new Blob([ics], { type: "text/calendar" })), a = document.createElement("a");
+    a.href = u; a.download = "Recordatorio Luka.ics"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000);
+    C.toast("Abre el archivo descargado y guárdalo en tu calendario");
   }
   function cerrar() { $("reader").classList.remove("on"); }
   function tab(t) { document.querySelectorAll(".tabs2 button").forEach(b => b.classList.toggle("on", b.dataset.t === t)); $("lecs").hidden = t !== "lec"; $("calcs").hidden = t !== "cal"; if ($("bib")) $("bib").hidden = t !== "bib"; }
