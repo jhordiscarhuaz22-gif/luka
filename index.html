@@ -25,6 +25,11 @@
 :root[data-tema=oscuro][data-fondo=lila]{--bg:#16131e;--soft:#211c2c;--line:#302940;--pe3:#211c2c}
 :root[data-tema=oscuro][data-fondo=celeste]{--bg:#0f1620;--soft:#16202d;--line:#233041;--pe3:#16202d}
 :root[data-tema=oscuro][data-fondo=rosa]{--bg:#1d1317;--soft:#2a1c22;--line:#3b2830;--pe3:#2a1c22}
+:root[data-fondo=foto] main{background:linear-gradient(color-mix(in srgb,var(--bg) var(--velo,55%),transparent),color-mix(in srgb,var(--bg) var(--velo,55%),transparent)),var(--foto) center/cover no-repeat;background-attachment:local,fixed}
+:root[data-fondo=foto] .b.bot{background:color-mix(in srgb,var(--soft) 92%,transparent);backdrop-filter:blur(6px)}
+:root[data-fondo=foto] .hint{background:color-mix(in srgb,var(--bg) 80%,transparent);border-radius:20px;padding:14px}
+.sw .fotoB{display:grid;place-items:center;color:var(--acc);background:var(--soft) center/cover no-repeat}
+.velo{display:none;margin-top:14px}.velo.on{display:block}.velo input{width:100%;accent-color:var(--acc)}
 .ajB{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--soft);display:grid;place-items:center;padding:0;color:var(--ink)}
 .opt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
 .opt button{min-height:48px;font-weight:600;border-radius:14px}
@@ -197,7 +202,7 @@ nav svg{width:22px;height:22px}
 .toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;font-size:14px;display:none;align-items:center;gap:12px;z-index:10;max-width:92vw}
 .toast.on{display:flex}#toastT{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.toast button{min-height:32px;background:none;border:0;color:var(--pe);font-weight:600;padding:0}
 </style>
-<script>try{var a=JSON.parse(localStorage.getItem("luka.v1")||"{}").apariencia||{};var t=a.tema||"auto";if(t==="auto")t=matchMedia("(prefers-color-scheme: dark)").matches?"oscuro":"claro";document.documentElement.dataset.tema=t;document.documentElement.dataset.fondo=a.fondo||"blanco"}catch(e){document.documentElement.dataset.tema="claro"}</script>
+<script>try{var a=JSON.parse(localStorage.getItem("luka.v1")||"{}").apariencia||{};var t=a.tema||"auto";if(t==="auto")t=matchMedia("(prefers-color-scheme: dark)").matches?"oscuro":"claro";document.documentElement.dataset.tema=t;document.documentElement.dataset.fondo=a.fondo||"blanco";if(a.fondo==="foto"){var f=localStorage.getItem("luka.foto");if(f){document.documentElement.style.setProperty("--foto","url("+f+")");document.documentElement.style.setProperty("--velo",(100-(a.vis||45))+"%")}else document.documentElement.dataset.fondo="blanco"}}catch(e){document.documentElement.dataset.tema="claro"}</script>
 </head>
 <body>
 <div class="top"><div class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="cg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#e9edf0"/><stop offset="1" stop-color="#cfd5da"/></radialGradient></defs><circle cx="32" cy="32" r="31" fill="#cfd5da"/><circle cx="32" cy="32" r="27" fill="url(#cg)"/><circle cx="32" cy="32" r="24.5" fill="none" stroke="#b3bcc4" stroke-width="1.2"/><text x="32.5" y="41" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-weight="800" font-size="25" fill="#1d5c3f">S/</text></svg>Luka<small>tus gastos al toque</small></div><div style="display:flex;gap:8px;align-items:center"><button id="inst">Instalar app</button><button class="ajB" id="ajB" aria-label="Apariencia"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 0 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A5.6 5.6 0 0 0 22 10c0-4.4-4.5-8-10-8z"/></svg></button></div></div>
@@ -302,6 +307,8 @@ nav svg{width:22px;height:22px}
   <p class="small" style="margin:6px 0 0">Automático sigue el modo de tu celular.</p>
   <label style="margin-top:16px">Color de fondo</label>
   <div class="sw" id="optFondo"></div>
+  <input id="fotoF" type="file" accept="image/*" hidden>
+  <div class="velo" id="velo"><label for="veloR">Qué tan visible se ve tu foto</label><input id="veloR" type="range" min="15" max="75" step="5"><div style="display:flex;justify-content:space-between" class="small"><span>Más suave</span><span>Más visible</span></div><button id="fotoQ" style="margin-top:10px;color:var(--acc)">Quitar mi foto</button></div>
   <button class="pri" id="ajOk" style="width:100%;margin-top:20px">Listo</button>
 </div></div>
 <div class="toast" id="toast"><span id="toastT"></span><button id="toastU">Deshacer</button></div>

@@ -239,17 +239,36 @@ let tt;function toast(t,undo){$("toastT").textContent=t;$("toastU").style.displa
 /* ---------- apariencia ---------- */
 const FONDOS=[["blanco","Neutro","#fbfdfc","#0e1411"],["menta","Menta","#eaf8f0","#0f1c16"],["crema","Crema","#fdf8ee","#1a1712"],["lila","Lila","#f6f2fd","#16131e"],["celeste","Celeste","#eef6fd","#0f1620"],["rosa","Rosa","#fdf1f4","#1d1317"]];
 const mq=matchMedia("(prefers-color-scheme: dark)");
-function aplicarApariencia(){const a=S.apariencia||{},t=(a.tema||"auto")==="auto"?(mq.matches?"oscuro":"claro"):a.tema,f=a.fondo||"blanco",root=document.documentElement;
-  root.dataset.tema=t;root.dataset.fondo=f;const bg=getComputedStyle(root).getPropertyValue("--bg").trim();document.querySelector('meta[name="theme-color"]').setAttribute("content",bg||"#fbfdfc");
+function fotoGuardada(){try{return localStorage.getItem("luka.foto")}catch(e){return null}}
+function aplicarApariencia(){const a=S.apariencia||{},t=(a.tema||"auto")==="auto"?(mq.matches?"oscuro":"claro"):a.tema,root=document.documentElement,foto=fotoGuardada();
+  let f=a.fondo||"blanco";if(f==="foto"&&!foto)f="blanco";
+  root.dataset.tema=t;root.dataset.fondo=f;
+  if(foto){root.style.setProperty("--foto",`url(${foto})`)}else root.style.removeProperty("--foto");
+  const vis=a.vis||45;root.style.setProperty("--velo",(100-vis)+"%");$("veloR").value=vis;
+  const bg=getComputedStyle(root).getPropertyValue("--bg").trim();document.querySelector('meta[name="theme-color"]').setAttribute("content",bg||"#fbfdfc");
   document.querySelectorAll("#optTema button").forEach(b=>b.classList.toggle("on",b.dataset.v===(a.tema||"auto")));
-  $("optFondo").innerHTML=FONDOS.map(([k,n,cl,os])=>`<div><button data-f="${k}" class="${k===f?"on":""}" style="background:${t==="oscuro"?os:cl}" aria-label="Fondo ${n}"></button><span>${n}</span></div>`).join("");
+  $("optFondo").innerHTML=FONDOS.map(([k,n,cl,os])=>`<div><button data-f="${k}" class="${k===f?"on":""}" style="background:${t==="oscuro"?os:cl}" aria-label="Fondo ${n}"></button><span>${n}</span></div>`).join("")+
+    `<div><button data-f="foto" class="fotoB ${f==="foto"?"on":""}" aria-label="Usar una foto de tu celular" ${foto?`style="background-image:url(${foto})"`:""}>${foto?"":`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>`}</button><span>Tu foto</span></div>`;
+  $("velo").classList.toggle("on",f==="foto");
   dibujar()}
 mq.addEventListener&&mq.addEventListener("change",()=>{if(!S.apariencia||!S.apariencia.tema||S.apariencia.tema==="auto")aplicarApariencia()});
 $("ajB").addEventListener("click",()=>{aplicarApariencia();$("ajS").classList.add("on")});
 const cerrarAj=()=>$("ajS").classList.remove("on");
 $("ajX").addEventListener("click",cerrarAj);$("ajOk").addEventListener("click",cerrarAj);$("ajS").addEventListener("click",e=>{if(e.target.id==="ajS")cerrarAj()});
 $("optTema").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.apariencia={...(S.apariencia||{}),tema:b.dataset.v};guardar();aplicarApariencia()});
-$("optFondo").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.apariencia={...(S.apariencia||{}),fondo:b.dataset.f};guardar();aplicarApariencia()});
+$("optFondo").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.f==="foto"&&!fotoGuardada()){$("fotoF").click();return}
+  if(b.dataset.f==="foto"&&S.apariencia&&S.apariencia.fondo==="foto"){$("fotoF").click();return} // tocar otra vez: cambiar foto
+  S.apariencia={...(S.apariencia||{}),fondo:b.dataset.f};guardar();aplicarApariencia()});
+$("fotoF").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{const bmp=await createImageBitmap(f),k=Math.min(1,1280/Math.max(bmp.width,bmp.height)),c=document.createElement("canvas");
+    c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+    let url=c.toDataURL("image/jpeg",.72);if(url.length>1500000)url=c.toDataURL("image/jpeg",.5);
+    localStorage.setItem("luka.foto",url);S.apariencia={...(S.apariencia||{}),fondo:"foto"};guardar();aplicarApariencia();toast("Listo, tu foto es el fondo")}
+  catch(err){toast("No pude usar esa foto. Prueba con otra.")}});
+$("veloR").addEventListener("input",e=>{S.apariencia={...(S.apariencia||{}),vis:+e.target.value};document.documentElement.style.setProperty("--velo",(100-e.target.value)+"%")});
+$("veloR").addEventListener("change",()=>guardar());
+$("fotoQ").addEventListener("click",()=>{try{localStorage.removeItem("luka.foto")}catch(e){}S.apariencia={...(S.apariencia||{}),fondo:"blanco"};guardar();aplicarApariencia();toast("Foto quitada")});
 
 function render(){burbujas();resumen();lista();if(window.LukaAprende)LukaAprende.render()}
 document.querySelectorAll("[data-goto]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();ver(a.dataset.goto)}));
