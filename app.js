@@ -101,6 +101,8 @@ const soltar=()=>{if(!grabando||libre)return;
   else terminar(false)};
 mic.addEventListener("pointerup",soltar);mic.addEventListener("pointercancel",soltar);
 mic.addEventListener("contextmenu",e=>e.preventDefault());
+document.addEventListener("contextmenu",e=>{if(!e.target.closest("input,textarea"))e.preventDefault()});
+document.addEventListener("selectstart",e=>{if(!e.target.closest||!e.target.closest("input,textarea"))e.preventDefault()});
 $("cancelB").addEventListener("click",()=>terminar(true));
 
 /* ---------- resumen ---------- */
