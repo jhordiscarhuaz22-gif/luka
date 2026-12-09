@@ -11,8 +11,29 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:#fbfdfc;--ink:#14231b;--mut:#5f6f66;--line:#e1ebe5;--soft:#f0f6f2;--pe:#8fdcb4;--pe2:#bfeed4;--pe3:#e6f7ee;--dk:#1d5c3f;--on:#0f3322;--bub:#dcf4e7;--acc:#21734c;--rec:#e8736b;--font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-@media(prefers-color-scheme:dark){:root{--bg:#0e1411;--ink:#eef5f1;--mut:#9fb0a7;--line:#243029;--soft:#16201b;--bub:#1d3a2c;--acc:#8fe3b5;--pe3:#16201b}}
+:root{color-scheme:light;--bg:#fbfdfc;--ink:#14231b;--mut:#5f6f66;--line:#e1ebe5;--soft:#f0f6f2;--pe:#8fdcb4;--pe2:#bfeed4;--pe3:#e6f7ee;--dk:#1d5c3f;--on:#0f3322;--bub:#dcf4e7;--acc:#21734c;--rec:#e8736b;--font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+/* Apariencia: tema claro/oscuro/automático + color de fondo (lo elige cada persona) */
+:root[data-tema=claro]{color-scheme:light}
+:root[data-tema=oscuro]{color-scheme:dark;--bg:#0e1411;--ink:#eef5f1;--mut:#9fb0a7;--line:#243029;--soft:#16201b;--bub:#1d3a2c;--acc:#8fe3b5;--pe3:#16201b}
+:root[data-tema=claro][data-fondo=menta]{--bg:#eaf8f0;--soft:#dcf1e5;--line:#cfe6d9;--pe3:#d6efe1;--bub:#c4ebd5}
+:root[data-tema=claro][data-fondo=crema]{--bg:#fdf8ee;--soft:#f6eedd;--line:#ebe1cc;--pe3:#eef3e2;--bub:#e5f3e2}
+:root[data-tema=claro][data-fondo=lila]{--bg:#f6f2fd;--soft:#ece5f9;--line:#e0d7f1;--pe3:#e8f2ee}
+:root[data-tema=claro][data-fondo=celeste]{--bg:#eef6fd;--soft:#e0edf9;--line:#d3e3f1;--pe3:#e3f2ee}
+:root[data-tema=claro][data-fondo=rosa]{--bg:#fdf1f4;--soft:#f8e3e9;--line:#efd5dd;--pe3:#ecf3ec}
+:root[data-tema=oscuro][data-fondo=menta]{--bg:#0f1c16;--soft:#16291f;--line:#23392d;--pe3:#16291f}
+:root[data-tema=oscuro][data-fondo=crema]{--bg:#1a1712;--soft:#25211a;--line:#352f24;--pe3:#25211a}
+:root[data-tema=oscuro][data-fondo=lila]{--bg:#16131e;--soft:#211c2c;--line:#302940;--pe3:#211c2c}
+:root[data-tema=oscuro][data-fondo=celeste]{--bg:#0f1620;--soft:#16202d;--line:#233041;--pe3:#16202d}
+:root[data-tema=oscuro][data-fondo=rosa]{--bg:#1d1317;--soft:#2a1c22;--line:#3b2830;--pe3:#2a1c22}
+.ajB{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--soft);display:grid;place-items:center;padding:0;color:var(--ink)}
+.opt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.opt button{min-height:48px;font-weight:600;border-radius:14px}
+.opt button.on{border:2px solid var(--acc);background:var(--pe3);color:var(--acc)}
+.sw{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
+.sw button{width:52px;height:52px;border-radius:50%;padding:0;border:2px solid var(--line);position:relative}
+.sw button.on{outline:3px solid var(--acc);outline-offset:2px}
+.sw span{display:block;text-align:center;font-size:12px;color:var(--mut);margin-top:4px}
+.sw div{display:flex;flex-direction:column;align-items:center}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);-webkit-font-smoothing:antialiased;overflow-x:clip;display:flex;flex-direction:column}
@@ -176,9 +197,10 @@ nav svg{width:22px;height:22px}
 .toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;font-size:14px;display:none;align-items:center;gap:12px;z-index:10;max-width:92vw}
 .toast.on{display:flex}#toastT{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.toast button{min-height:32px;background:none;border:0;color:var(--pe);font-weight:600;padding:0}
 </style>
+<script>try{var a=JSON.parse(localStorage.getItem("luka.v1")||"{}").apariencia||{};var t=a.tema||"auto";if(t==="auto")t=matchMedia("(prefers-color-scheme: dark)").matches?"oscuro":"claro";document.documentElement.dataset.tema=t;document.documentElement.dataset.fondo=a.fondo||"blanco"}catch(e){document.documentElement.dataset.tema="claro"}</script>
 </head>
 <body>
-<div class="top"><div class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="cg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#e9edf0"/><stop offset="1" stop-color="#cfd5da"/></radialGradient></defs><circle cx="32" cy="32" r="31" fill="#cfd5da"/><circle cx="32" cy="32" r="27" fill="url(#cg)"/><circle cx="32" cy="32" r="24.5" fill="none" stroke="#b3bcc4" stroke-width="1.2"/><text x="32.5" y="41" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-weight="800" font-size="25" fill="#1d5c3f">S/</text></svg>Luka<small>tus gastos al toque</small></div><button id="inst">Instalar app</button></div>
+<div class="top"><div class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="cg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#e9edf0"/><stop offset="1" stop-color="#cfd5da"/></radialGradient></defs><circle cx="32" cy="32" r="31" fill="#cfd5da"/><circle cx="32" cy="32" r="27" fill="url(#cg)"/><circle cx="32" cy="32" r="24.5" fill="none" stroke="#b3bcc4" stroke-width="1.2"/><text x="32.5" y="41" text-anchor="middle" font-family="Plus Jakarta Sans,Arial,sans-serif" font-weight="800" font-size="25" fill="#1d5c3f">S/</text></svg>Luka<small>tus gastos al toque</small></div><div style="display:flex;gap:8px;align-items:center"><button id="inst">Instalar app</button><button class="ajB" id="ajB" aria-label="Apariencia"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 0 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A5.6 5.6 0 0 0 22 10c0-4.4-4.5-8-10-8z"/></svg></button></div></div>
 
 <main id="main">
   <section class="view on" id="v-chat">
@@ -273,6 +295,15 @@ nav svg{width:22px;height:22px}
   <button class="pri" id="onbB" style="width:100%" disabled>Empezar</button>
 </div></div>
 
+<div class="sheet" id="ajS" role="dialog" aria-modal="true" aria-labelledby="ajT"><div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center"><strong class="num" style="font-size:20px" id="ajT">Apariencia</strong><button id="ajX" style="border:0" aria-label="Cerrar">✕</button></div>
+  <label style="margin-top:14px">Tema</label>
+  <div class="opt" id="optTema"><button data-v="auto">Automático</button><button data-v="claro">☀️ Claro</button><button data-v="oscuro">🌙 Oscuro</button></div>
+  <p class="small" style="margin:6px 0 0">Automático sigue el modo de tu celular.</p>
+  <label style="margin-top:16px">Color de fondo</label>
+  <div class="sw" id="optFondo"></div>
+  <button class="pri" id="ajOk" style="width:100%;margin-top:20px">Listo</button>
+</div></div>
 <div class="toast" id="toast"><span id="toastT"></span><button id="toastU">Deshacer</button></div>
 
 <script src="parser.js"></script>

@@ -236,13 +236,28 @@ $("resF").addEventListener("change",async e=>{const f=e.target.files[0];e.target
 /* ---------- aviso ---------- */
 let tt;function toast(t,undo){$("toastT").textContent=t;$("toastU").style.display=undo?"":"none";$("toastU").onclick=()=>{undo();$("toast").classList.remove("on")};$("toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("on"),undo?5000:2800)}
 
+/* ---------- apariencia ---------- */
+const FONDOS=[["blanco","Neutro","#fbfdfc","#0e1411"],["menta","Menta","#eaf8f0","#0f1c16"],["crema","Crema","#fdf8ee","#1a1712"],["lila","Lila","#f6f2fd","#16131e"],["celeste","Celeste","#eef6fd","#0f1620"],["rosa","Rosa","#fdf1f4","#1d1317"]];
+const mq=matchMedia("(prefers-color-scheme: dark)");
+function aplicarApariencia(){const a=S.apariencia||{},t=(a.tema||"auto")==="auto"?(mq.matches?"oscuro":"claro"):a.tema,f=a.fondo||"blanco",root=document.documentElement;
+  root.dataset.tema=t;root.dataset.fondo=f;const bg=getComputedStyle(root).getPropertyValue("--bg").trim();document.querySelector('meta[name="theme-color"]').setAttribute("content",bg||"#fbfdfc");
+  document.querySelectorAll("#optTema button").forEach(b=>b.classList.toggle("on",b.dataset.v===(a.tema||"auto")));
+  $("optFondo").innerHTML=FONDOS.map(([k,n,cl,os])=>`<div><button data-f="${k}" class="${k===f?"on":""}" style="background:${t==="oscuro"?os:cl}" aria-label="Fondo ${n}"></button><span>${n}</span></div>`).join("");
+  dibujar()}
+mq.addEventListener&&mq.addEventListener("change",()=>{if(!S.apariencia||!S.apariencia.tema||S.apariencia.tema==="auto")aplicarApariencia()});
+$("ajB").addEventListener("click",()=>{aplicarApariencia();$("ajS").classList.add("on")});
+const cerrarAj=()=>$("ajS").classList.remove("on");
+$("ajX").addEventListener("click",cerrarAj);$("ajOk").addEventListener("click",cerrarAj);$("ajS").addEventListener("click",e=>{if(e.target.id==="ajS")cerrarAj()});
+$("optTema").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.apariencia={...(S.apariencia||{}),tema:b.dataset.v};guardar();aplicarApariencia()});
+$("optFondo").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.apariencia={...(S.apariencia||{}),fondo:b.dataset.f};guardar();aplicarApariencia()});
+
 function render(){burbujas();resumen();lista();if(window.LukaAprende)LukaAprende.render()}
 document.querySelectorAll("[data-goto]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();ver(a.dataset.goto)}));
 
 /* ---------- borrar todo ---------- */
 let borrarArm=0;
 $("delAll").addEventListener("click",()=>{if(Date.now()-borrarArm>4000){borrarArm=Date.now();toast("Toca otra vez para borrar TODOS tus datos");return}
-  borrarArm=0;const ac=S.acepto;S={gastos:[],chat:[],pres:{},aprende:{},acepto:ac};guardar();render();toast("Se borraron tus datos de este celular")});
+  borrarArm=0;const ac=S.acepto,ap=S.apariencia;S={gastos:[],chat:[],pres:{},aprende:{},acepto:ac,apariencia:ap};guardar();render();toast("Se borraron tus datos de este celular")});
 
 /* ---------- aprende ---------- */
 if(window.LukaAprende)LukaAprende.init({get S(){return S},guardar,fmt,toast,hoy,CATS,ver});
@@ -253,7 +268,7 @@ if(!S.acepto||S.acepto.v!==VERSION_TERMINOS)$("onb").classList.add("on");
 $("onbC").addEventListener("change",e=>{$("onbB").disabled=!e.target.checked});
 $("onbB").addEventListener("click",()=>{S.acepto={v:VERSION_TERMINOS,fecha:new Date().toISOString()};guardar();$("onb").classList.remove("on")});
 
-render();abajo();
+aplicarApariencia();render();abajo();
 
 /* ---------- instalar ---------- */
 let dip=null;
