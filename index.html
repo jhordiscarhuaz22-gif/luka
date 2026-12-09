@@ -152,6 +152,20 @@ nav svg{width:22px;height:22px}
 .pie svg{width:150px;height:150px}
 .leg{display:grid;gap:6px;font-size:14px}.leg div{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:center}.leg i{width:12px;height:12px;border-radius:4px}.leg b{white-space:nowrap;font-variant-numeric:tabular-nums}
 @media(max-width:360px){.pie{grid-template-columns:1fr;justify-items:center}}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:10px}
+.cal .dw{text-align:center;font-size:12px;font-weight:700;color:var(--mut);padding:2px 0 4px}
+.cal button{min-height:54px;padding:4px 2px;border-radius:12px;border:1px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:var(--soft);color:var(--ink)}
+.cal button .n{font-size:13px;font-weight:700;line-height:1}
+.cal button .m{font-size:11px;font-weight:600;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cal button.vacio .m{opacity:.35}
+.cal button.hoy{border-color:var(--acc)}
+.cal button.sel{outline:3px solid var(--acc);outline-offset:1px}
+.cal button.fut{opacity:.4}
+.cal i{display:block}
+.calDet{margin-top:10px}
+.calDet .cd{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.calDet .row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px dashed var(--line)}
+.calDet .row:first-of-type{border-top:0}
 .fig{position:relative;height:190px;background:var(--bg);border:1px solid var(--line);border-radius:18px}.fig svg{inset:10px 8px 4px!important;width:calc(100% - 16px)!important;height:calc(100% - 14px)!important}.fig svg{position:absolute;inset:0;width:100%;height:100%}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .empty{color:var(--mut);padding:14px 0}
@@ -253,7 +267,7 @@ nav svg{width:22px;height:22px}
       </div>
     </div>
     <h2>En qué se va</h2><div class="pie" id="pie"></div><div id="cats"></div>
-    <h2 id="figT">Gasto por día</h2><p class="small" style="margin:-6px 0 8px">Cada barra es un día del mes. Abajo ves la fecha.</p><div class="fig" id="dfig"><svg id="dsvg" role="img" aria-label="Gasto por día"></svg></div>
+    <h2 id="figT">Tu mes día a día</h2><p class="small" style="margin:-6px 0 10px">Toca un día para ver en qué gastaste. Más color = más gasto.</p><div class="cal" id="cal" role="grid" aria-label="Calendario de gastos del mes"></div><div id="calDet" class="calDet"></div><svg id="dsvg" hidden></svg><div id="dfig" hidden></div>
     <h2>Estado de cuenta</h2>
     <p class="small" style="margin:0" id="estTxt">Totales por categoría y el detalle de cada gasto del mes que estás viendo.</p>
     <div class="acts"><button class="pri" id="pdfB">Ver / guardar PDF</button><button id="csvB">Excel (CSV)</button></div>

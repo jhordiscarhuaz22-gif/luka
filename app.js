@@ -139,8 +139,7 @@ function resumen(){
     $("presBar").style.width=pr?Math.min(100,tot/pr*100)+"%":"0";$("presTxt").textContent=pr?(tot<=pr?`quedan ${fmt(pr-tot)}`:`te pasaste ${fmt(tot-pr)}`):""}
   pastel(pc,tot);
   $("cats").innerHTML=pc.length?pc.map(([c,v])=>`<div class="cr"><span>${esc(c)}</span><span class="t"><i style="width:${(v/pc[0][1]*100).toFixed(1)}%;background:${COL[c]||"#ccc"}"></i></span><span class="v">${fmt(v)} <span class="small">${(v/tot*100).toFixed(0)}%</span></span></div>`).join(""):`<div class="empty">Aún no hay gastos en ${esc(r.nombre)}.</div>`;
-  $("figT").textContent=per.t==="anio"?"Gasto por mes":per.t==="todo"?"Gasto por mes":"Gasto por día";
-  dibujar()}
+    dibujar()}
 const svg=$("dsvg");
 function serie(){const r=rango(per),a=enRango(r);
   if(per.t==="semana"){const v=Array(7).fill(0);for(const g of a)v[(dia(g.fecha).getDay()+6)%7]+=g.monto;return{v,l:["L","M","M","J","V","S","D"],cada:1}}
@@ -148,7 +147,19 @@ function serie(){const r=rango(per),a=enRango(r);
   if(per.t==="anio"){const v=Array(12).fill(0);for(const g of a)v[+g.fecha.slice(5,7)-1]+=g.monto;return{v,l:"EFMAMJJASOND".split(""),cada:1}}
   const k0=r.ini.slice(0,7),k1=r.fin.slice(0,7),ks=[];let k=k0;while(k<=k1&&ks.length<120){ks.push(k);let y=+k.slice(0,4),m=+k.slice(5,7)+1;if(m>12){m=1;y++}k=y+"-"+pad(m)}
   const v=ks.map(x=>a.filter(g=>g.fecha.slice(0,7)===x).reduce((s,g)=>s+g.monto,0));return{v,l:ks.map(x=>MES3[+x.slice(5,7)-1]),cada:Math.max(1,Math.ceil(ks.length/8))}}
-function dibujar(){const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+let diaSel=null;
+function calendario(){const r=rango(per),k=r.ini.slice(0,7),y=+k.slice(0,4),m=+k.slice(5,7),n=new Date(y,m,0).getDate(),off=(new Date(y,m-1,1).getDay()+6)%7,hoyS=hoy();
+  const v=Array(n).fill(0);for(const g of enRango(r))v[+g.fecha.slice(8)-1]+=g.monto;const mx=Math.max(...v,1);
+  if(diaSel&&diaSel.slice(0,7)!==k)diaSel=null;
+  let h=["L","M","M","J","V","S","D"].map(d=>`<div class="dw">${d}</div>`).join("")+"<div></div>".repeat(off);
+  for(let d=1;d<=n;d++){const f=k+"-"+pad(d),x=v[d-1],a=x?(.18+.62*x/mx):0,cls=[x?"":"vacio",f===hoyS?"hoy":"",f===diaSel?"sel":"",f>hoyS?"fut":""].join(" ");
+    h+=`<button class="${cls}" data-d="${f}" style="${x?`background:rgba(79,191,134,${a.toFixed(2)})`:""}" aria-label="${d} de ${MES[m-1]}: ${fmt(x)}"><span class="n">${d}</span><span class="m">${x?(x>=100?Math.round(x):x.toFixed(x%1?2:0)):"·"}</span></button>`}
+  $("cal").innerHTML=h;detalleDia()}
+function detalleDia(){const el=$("calDet");if(!diaSel){el.innerHTML="";return}
+  const gs=S.gastos.filter(g=>g.fecha===diaSel).sort((a,b)=>(a.creado||0)-(b.creado||0)),t=gs.reduce((s,g)=>s+g.monto,0),d=dia(diaSel);
+  el.innerHTML=`<div class="cd"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b>${esc(d.toLocaleDateString("es-PE",{weekday:"long",day:"numeric",month:"long"}))}</b><b>${fmt(t)}</b></div>${gs.length?gs.map(g=>`<div class="row"><span><span class="chip" style="background:${COL[g.categoria]||"#ccc"}">${esc(g.categoria)}</span>${esc(g.descripcion)}</span><b style="white-space:nowrap">${fmt(g.monto)}</b></div>`).join(""):`<div class="small">No registraste gastos este día.</div>`}</div>`}
+$("cal").addEventListener("click",e=>{const b=e.target.closest("button[data-d]");if(!b)return;diaSel=diaSel===b.dataset.d?null:b.dataset.d;calendario()});
+function dibujar(){calendario();return;const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
   const {v,l,cada,primero}=serie(),n=v.length,mx=Math.max(...v,1),pl=4,pb=20,bw=(W-pl*2)/n,ink=getComputedStyle(document.body).color;let s="";
   const paso=cada===5&&W<520?10:cada;
   v.forEach((x,i)=>{const h=(H-pb-16)*x/mx,X=pl+i*bw;if(x)s+=`<rect x="${X+Math.min(3,bw*.15)}" y="${H-pb-h}" width="${Math.max(1,bw-2*Math.min(3,bw*.15))}" height="${h}" rx="3" fill="#4fbf86"/>`;
